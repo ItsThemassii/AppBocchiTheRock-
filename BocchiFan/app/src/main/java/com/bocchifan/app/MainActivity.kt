@@ -20,6 +20,7 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         MusicPlayer.init(this)
         GameSettings.init(this)
+        com.bocchifan.app.data.SongFavorites.init(this)
         enableEdgeToEdge()
         UiSounds.init(this)
         com.bocchifan.app.ui.theme.Palette.init(this)

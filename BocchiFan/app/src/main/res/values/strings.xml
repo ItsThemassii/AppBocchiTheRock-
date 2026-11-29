@@ -70,6 +70,17 @@
     <string name="songs_speed">Velocidad de las notas</string>
     <string name="songs_best">Récord: %1$s</string>
     <string name="songs_no_record">Sin jugar todavía</string>
+    <string name="songs_favorites">Favoritas</string>
+    <string name="songs_favorite">Favorita</string>
+    <string name="songs_scores">Puntajes</string>
+    <string name="songs_no_favorites">Aún no tienes favoritas. Toca la ★ de una canción para marcarla.</string>
+    <string name="scores_played">Jugadas</string>
+    <string name="scores_rank_ss">Rango SS</string>
+    <string name="scores_empty">Todavía no hay récords: ¡juega una canción!</string>
+    <string name="game_speed">Velocidad %1$d</string>
+    <string name="game_share">Compartir</string>
+    <string name="share_text">¡Saqué %1$s puntos (rango %2$s) en «%3$s» en Bocchi Fan! 🎸</string>
+    <string name="share_chooser">Compartir resultado</string>
     <string name="game_loading">Analizando la canción…</string>
     <string name="game_loading_hint">Solo tarda la primera vez; después carga al instante.</string>
     <string name="game_paused">Pausa</string>
@@ -89,6 +100,13 @@
     <string name="settings_offset_hint">Si tocas a tiempo pero salen juicios «tarde», súbelo; si salen «pronto», bájalo. Con audífonos Bluetooth suele hacer falta subirlo.</string>
     <string name="settings_tap_sound">Sonido al tocar las notas</string>
     <string name="settings_song_volume">Volumen de las canciones</string>
+    <string name="settings_keyboard">Modo teclado</string>
+    <string name="settings_keyboard_hint">Juega con un teclado Bluetooth o por cable USB (con adaptador).</string>
+    <string name="settings_keyboard_keys">Teclas de los carriles (de izquierda a derecha)</string>
+    <string name="settings_keyboard_tip">Toca un carril y pulsa la tecla que quieras. En la partida, Esc pausa y Enter continúa.</string>
+    <string name="settings_keyboard_reset">Restablecer</string>
+    <string name="settings_keyboard_press">Pulsa una tecla para el carril %1$d</string>
+    <string name="settings_keyboard_press_hint">Usa el teclado conectado (Bluetooth o USB).</string>
 
     <!-- Música -->
     <string name="now_playing">Sonando</string>

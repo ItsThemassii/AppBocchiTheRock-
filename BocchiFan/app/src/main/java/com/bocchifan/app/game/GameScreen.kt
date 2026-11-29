@@ -1,5 +1,13 @@
 package com.bocchifan.app.game
 
+import kotlinx.coroutines.launch
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.foundation.focusable
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
@@ -61,6 +69,7 @@ import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -230,7 +239,55 @@ fun GameScreen(songPath: String, difficulty: Difficulty, onExit: () -> Unit) {
     // Fondo: una escena de contenido/imagenes/escenario al azar (distinta de la partida anterior).
     val backdrop = remember { BackdropScenes.pick(context) }
 
-    Box(Modifier.fillMaxSize().background(StageDark)) {
+    // Modo teclado (Bluetooth o USB): cada tecla toca su carril; Esc pausa y Enter continúa.
+    val keyboard = GameSettings.keyboardMode.value
+    val keys = GameSettings.laneKeys.toList()
+    val focus = remember { androidx.compose.ui.focus.FocusRequester() }
+    LaunchedEffect(phase, keyboard) {
+        if (keyboard && phase == Phase.Playing) runCatching { focus.requestFocus() }
+    }
+    val keyHandler: (androidx.compose.ui.input.key.KeyEvent) -> Boolean = handler@{ e ->
+        if (!keyboard) return@handler false
+        val native = e.nativeKeyEvent
+        val code = native.keyCode
+        val down = e.type == androidx.compose.ui.input.key.KeyEventType.KeyDown
+        when {
+            code == android.view.KeyEvent.KEYCODE_ESCAPE || code == android.view.KeyEvent.KEYCODE_P -> {
+                if (down && native.repeatCount == 0) {
+                    when (phase) {
+                        Phase.Playing -> { session?.clock?.pause(); phase = Phase.Paused }
+                        Phase.Paused -> { session?.clock?.resume(); phase = Phase.Playing }
+                        else -> Unit
+                    }
+                }
+                true
+            }
+            code == android.view.KeyEvent.KEYCODE_ENTER && phase == Phase.Paused -> {
+                if (down) { session?.clock?.resume(); phase = Phase.Playing }
+                true
+            }
+            else -> {
+                val lane = keys.indexOf(code)
+                val s = session
+                if (lane < 0 || s == null || phase != Phase.Playing) return@handler lane >= 0
+                if (down) {
+                    if (native.repeatCount == 0) s.press(lane, s.clock.tick() - offset)
+                } else {
+                    s.release(lane, s.clock.tick() - offset)
+                }
+                true
+            }
+        }
+    }
+
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(StageDark)
+            .focusRequester(focus)
+            .focusable()
+            .onPreviewKeyEvent(keyHandler),
+    ) {
         val s = session
         if (s != null) {
             if (backdrop != null) {
@@ -244,6 +301,7 @@ fun GameScreen(songPath: String, difficulty: Difficulty, onExit: () -> Unit) {
                 nowMs = { time.intValue },
                 approachMs = approach,
                 overBackdrop = backdrop != null,
+                keyLabels = if (keyboard) keys.map(GameSettings::keyLabel) else null,
                 modifier = Modifier
                     .fillMaxSize()
                     .pointerInput(s) {
@@ -362,14 +420,31 @@ fun GameView(
     approachMs: Int,
     modifier: Modifier = Modifier,
     overBackdrop: Boolean = false,
+    keyLabels: List<String>? = null, // en modo teclado: la tecla de cada carril bajo la línea
 ) {
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
     Canvas(modifier) {
         val now = nowMs()
+        val g = FieldGeometry(size.width, size.height)
         drawStage(now, overBackdrop)
-        drawPlayfield(FieldGeometry(size.width, size.height), chart, engine, pressed, hits, now, approachMs)
+        drawPlayfield(g, chart, engine, pressed, hits, now, approachMs)
+        keyLabels?.forEachIndexed { lane, label ->
+            val layout = measurer.measure(
+                label,
+                TextStyle(color = Color.White, fontWeight = FontWeight.Black, fontSize = 15.sp),
+            )
+            val x = g.laneCenterX(lane, 1f) - layout.size.width / 2f
+            val y = g.judgeY + g.laneWidth * 0.16f
+            drawRoundRect(
+                Ink.copy(alpha = 0.75f),
+                topLeft = androidx.compose.ui.geometry.Offset(x - 8.dp.toPx(), y - 2.dp.toPx()),
+                size = androidx.compose.ui.geometry.Size(layout.size.width + 16.dp.toPx(), layout.size.height + 4.dp.toPx()),
+                cornerRadius = androidx.compose.ui.geometry.CornerRadius(6.dp.toPx()),
+            )
+            drawText(layout, topLeft = androidx.compose.ui.geometry.Offset(x, y))
+        }
     }
 }
-
 /** Datos del marcador que cambian poco (para no recomponer todo en cada cuadro). */
 class HudState {
     var score by mutableIntStateOf(0)
@@ -821,7 +896,12 @@ fun BoxScope.ResultsOverlay(
     newRecord: Boolean,
     onRetry: () -> Unit,
     onExit: () -> Unit,
+    speed: Int = GameSettings.speed.value,
 ) {
+    val context = LocalContext.current
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    // Capa donde se "graba" la parte del resultado que se comparte como imagen.
+    val shareLayer = androidx.compose.ui.graphics.rememberGraphicsLayer()
     Dim {
         // Compacta para que quepa en la altura de un teléfono en horizontal (~360 dp),
         // y con desplazamiento por si la pantalla es aún más baja.
@@ -831,9 +911,16 @@ fun BoxScope.ResultsOverlay(
                 .widthIn(max = 680.dp)
                 .padding(horizontal = 24.dp, vertical = 12.dp),
         ) {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
             Row(
                 Modifier
-                    .verticalScroll(rememberScrollState())
+                    .drawWithContent {
+                        shareLayer.record {
+                            drawRect(Color.White) // fondo blanco en la imagen compartida
+                            this@drawWithContent.drawContent()
+                        }
+                        drawLayer(shareLayer)
+                    }
                     .padding(horizontal = 20.dp, vertical = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -901,6 +988,9 @@ fun BoxScope.ResultsOverlay(
                             modifier = Modifier.weight(1f, fill = false),
                         )
                         Spacer(Modifier.width(8.dp))
+                    }
+                    // Dificultad y velocidad de notas con las que se jugó.
+                    Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(
                             stringResource(difficulty.label).uppercase(),
                             color = Color.White,
@@ -909,6 +999,16 @@ fun BoxScope.ResultsOverlay(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(50))
                                 .background(difficulty.color)
+                                .padding(horizontal = 8.dp, vertical = 2.dp),
+                        )
+                        Text(
+                            stringResource(R.string.game_speed, speed).uppercase(),
+                            color = Ink,
+                            fontWeight = FontWeight.Black,
+                            fontSize = 11.sp,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(50))
+                                .background(NijikaYellow)
                                 .padding(horizontal = 8.dp, vertical = 2.dp),
                         )
                     }
@@ -946,15 +1046,55 @@ fun BoxScope.ResultsOverlay(
                             }
                         }
                     }
-                    Spacer(Modifier.height(14.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        OverlayButton(stringResource(R.string.game_restart), NijikaYellow, onRetry, Modifier.weight(1f))
-                        OverlayButton(stringResource(R.string.game_choose_song), BocchiPink, onExit, Modifier.weight(1f))
-                    }
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        "Bocchi Fan · " + stringResource(R.string.credit_made_with) + " ♥ " + stringResource(R.string.credit_by) + " Massi",
+                        color = InkSoft,
+                        fontSize = 10.sp,
+                        fontStyle = FontStyle.Italic,
+                    )
                 }
+            }
+            // Botones (fuera de la imagen que se comparte).
+            Row(
+                Modifier.padding(start = 20.dp, end = 20.dp, bottom = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                OverlayButton(stringResource(R.string.game_restart), NijikaYellow, onRetry, Modifier.weight(1f))
+                OverlayButton(stringResource(R.string.game_share), Color(0xFFC9E6FF), {
+                    scope.launch {
+                        val bitmap = shareLayer.toImageBitmap().asAndroidBitmap()
+                        shareResultImage(
+                            context,
+                            bitmap,
+                            context.getString(R.string.share_text, numberFormat.format(result.score), if (result.failed) "—" else result.rank.label, title),
+                            context.getString(R.string.share_chooser),
+                        )
+                    }
+                }, Modifier.weight(1f))
+                OverlayButton(stringResource(R.string.game_choose_song), BocchiPink, onExit, Modifier.weight(1f))
+            }
             }
         }
     }
+}
+
+/** Guarda la captura del resultado y abre el menú de compartir (WhatsApp, Instagram…). */
+private fun shareResultImage(context: Context, bitmap: android.graphics.Bitmap, text: String, chooserTitle: String) {
+    runCatching {
+        val dir = java.io.File(context.cacheDir, "compartir").apply { mkdirs() }
+        val file = java.io.File(dir, "bocchi_fan_resultado.png")
+        file.outputStream().use { bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+        val uri = androidx.core.content.FileProvider.getUriForFile(context, context.packageName + ".fileprovider", file)
+        val send = android.content.Intent(android.content.Intent.ACTION_SEND)
+            .setType("image/png")
+            .putExtra(android.content.Intent.EXTRA_STREAM, uri)
+            .putExtra(android.content.Intent.EXTRA_TEXT, text)
+            .addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        context.startActivity(
+            android.content.Intent.createChooser(send, chooserTitle).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
+        )
+    }.onFailure { Log.e("GameScreen", "No se pudo compartir", it) }
 }
 
 private fun darken(c: Color) = Color(c.red * 0.7f, c.green * 0.7f, c.blue * 0.7f)

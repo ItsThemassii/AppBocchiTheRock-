@@ -1,5 +1,13 @@
 package com.bocchifan.app.ui.settings
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.foundation.focusable
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -281,6 +289,130 @@ private fun GameSettingsSection() {
         onValueChangeFinished = { UiSounds.play(UiSound.Tap) },
         colors = sliderColors,
     )
+
+    Spacer(Modifier.height(10.dp))
+    KeyboardSettings()
+}
+
+/** Modo teclado: activar y elegir la tecla de cada uno de los 5 carriles. */
+@Composable
+private fun KeyboardSettings() {
+    val keyboard by GameSettings.keyboardMode
+    var capturing by remember { mutableStateOf<Int?>(null) } // carril que espera una tecla
+
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.settings_keyboard), style = MaterialTheme.typography.bodyLarge, color = Ink)
+            Text(stringResource(R.string.settings_keyboard_hint), style = MaterialTheme.typography.bodySmall, color = InkSoft)
+        }
+        BocchiSwitch(checked = keyboard, onCheckedChange = GameSettings::setKeyboardMode)
+    }
+    if (!keyboard) return
+
+    Spacer(Modifier.height(10.dp))
+    Text(stringResource(R.string.settings_keyboard_keys), style = MaterialTheme.typography.labelLarge, color = InkSoft)
+    Spacer(Modifier.height(8.dp))
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+        GameSettings.laneKeys.forEachIndexed { lane, code ->
+            StickerCard(
+                color = com.bocchifan.app.game.LaneColors[lane],
+                shadow = 3.dp,
+                showTape = false,
+                onClick = { capturing = lane },
+                modifier = Modifier.weight(1f),
+            ) {
+                Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text("${lane + 1}", style = MaterialTheme.typography.labelSmall, color = Ink)
+                    Text(
+                        GameSettings.keyLabel(code),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = Ink,
+                        maxLines = 1,
+                        textAlign = TextAlign.Center,
+                    )
+                }
+            }
+        }
+    }
+    Spacer(Modifier.height(8.dp))
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            stringResource(R.string.settings_keyboard_tip),
+            style = MaterialTheme.typography.bodySmall,
+            color = InkSoft,
+            modifier = Modifier.weight(1f),
+        )
+        Spacer(Modifier.width(8.dp))
+        StickerCard(color = Color.White, shadow = 3.dp, showTape = false, sound = UiSound.Back, onClick = { GameSettings.resetKeys() }) {
+            Text(
+                stringResource(R.string.settings_keyboard_reset),
+                style = MaterialTheme.typography.labelLarge,
+                color = Ink,
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            )
+        }
+    }
+
+    capturing?.let { lane ->
+        KeyCaptureDialog(
+            lane = lane,
+            onKey = { code ->
+                GameSettings.setLaneKey(lane, code)
+                UiSounds.play(UiSound.Tap)
+                capturing = null
+            },
+            onDismiss = { capturing = null },
+        )
+    }
+}
+
+/** Ventana que espera a que se pulse una tecla del teclado físico. */
+@Composable
+private fun KeyCaptureDialog(lane: Int, onKey: (Int) -> Unit, onDismiss: () -> Unit) {
+    val focus = remember { androidx.compose.ui.focus.FocusRequester() }
+    androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss) {
+        Box(
+            Modifier
+                .focusRequester(focus)
+                .focusable()
+                .onPreviewKeyEvent { e ->
+                    val code = e.nativeKeyEvent.keyCode
+                    when {
+                        code == android.view.KeyEvent.KEYCODE_BACK -> false // deja que cierre la ventana
+                        e.type == androidx.compose.ui.input.key.KeyEventType.KeyDown -> { onKey(code); true }
+                        else -> true
+                    }
+                },
+        ) {
+            StickerCard(color = Color.White) {
+                Column(Modifier.padding(22.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(
+                        stringResource(R.string.settings_keyboard_press, lane + 1),
+                        style = MaterialTheme.typography.titleLarge,
+                        color = Ink,
+                        textAlign = TextAlign.Center,
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        stringResource(R.string.settings_keyboard_press_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = InkSoft,
+                        textAlign = TextAlign.Center,
+                    )
+                    Spacer(Modifier.height(14.dp))
+                    StickerCard(color = BocchiPink, shadow = 3.dp, showTape = false, sound = UiSound.Back, onClick = onDismiss) {
+                        Text(
+                            stringResource(R.string.lyrics_cancel),
+                            color = Ink,
+                            style = MaterialTheme.typography.labelLarge,
+                            modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp),
+                        )
+                    }
+                }
+            }
+        }
+    }
+    LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
 }
 
 @Composable

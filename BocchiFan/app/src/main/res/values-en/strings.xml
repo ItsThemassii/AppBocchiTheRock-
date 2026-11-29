@@ -63,6 +63,17 @@
     <string name="songs_speed">Note speed</string>
     <string name="songs_best">Best: %1$s</string>
     <string name="songs_no_record">Not played yet</string>
+    <string name="songs_favorites">Favorites</string>
+    <string name="songs_favorite">Favorite</string>
+    <string name="songs_scores">Scores</string>
+    <string name="songs_no_favorites">No favorites yet. Tap the ★ next to a song to mark it.</string>
+    <string name="scores_played">Played</string>
+    <string name="scores_rank_ss">SS rank</string>
+    <string name="scores_empty">No records yet: play a song!</string>
+    <string name="game_speed">Speed %1$d</string>
+    <string name="game_share">Share</string>
+    <string name="share_text">I scored %1$s points (rank %2$s) on \"%3$s\" in Bocchi Fan! 🎸</string>
+    <string name="share_chooser">Share result</string>
     <string name="game_loading">Analyzing the song…</string>
     <string name="game_loading_hint">Only slow the first time; after that it loads instantly.</string>
     <string name="game_paused">Paused</string>
@@ -82,6 +93,13 @@
     <string name="settings_offset_hint">If you tap on time but get \"late\" judgments, raise it; if \"early\", lower it. Bluetooth headphones usually need it higher.</string>
     <string name="settings_tap_sound">Note tap sound</string>
     <string name="settings_song_volume">Song volume</string>
+    <string name="settings_keyboard">Keyboard mode</string>
+    <string name="settings_keyboard_hint">Play with a Bluetooth or USB keyboard (with an adapter).</string>
+    <string name="settings_keyboard_keys">Lane keys (left to right)</string>
+    <string name="settings_keyboard_tip">Tap a lane and press the key you want. In game, Esc pauses and Enter resumes.</string>
+    <string name="settings_keyboard_reset">Reset</string>
+    <string name="settings_keyboard_press">Press a key for lane %1$d</string>
+    <string name="settings_keyboard_press_hint">Use the connected keyboard (Bluetooth or USB).</string>
 
     <!-- Music -->
     <string name="now_playing">Now playing</string>

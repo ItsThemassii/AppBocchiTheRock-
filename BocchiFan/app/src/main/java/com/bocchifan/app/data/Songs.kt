@@ -5,6 +5,7 @@ import android.content.SharedPreferences
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import com.bocchifan.app.audio.cleanTrackName
 import com.bocchifan.app.game.Difficulty
@@ -116,6 +117,7 @@ object GameSettings {
         _tapSound.value = prefs.getBoolean("tap", true)
         _difficulty.value = runCatching { Difficulty.valueOf(prefs.getString("difficulty", "Normal")!!) }.getOrDefault(Difficulty.Normal)
         _volume.floatValue = prefs.getFloat("songVolume", 1f)
+        loadKeyboard()
     }
 
     /** Tiempo (ms) que tarda una nota desde el fondo hasta la línea. */
@@ -127,7 +129,91 @@ object GameSettings {
     fun setDifficulty(d: Difficulty) { _difficulty.value = d; save { putString("difficulty", d.name) } }
     fun setSongVolume(v: Float) { _volume.floatValue = v; save { putFloat("songVolume", v) } }
 
+    // ---------------------------------------------------------------- modo teclado
+
+    /** Teclas por defecto para los 5 carriles: D F Espacio J K. */
+    val DEFAULT_KEYS = listOf(
+        android.view.KeyEvent.KEYCODE_D,
+        android.view.KeyEvent.KEYCODE_F,
+        android.view.KeyEvent.KEYCODE_SPACE,
+        android.view.KeyEvent.KEYCODE_J,
+        android.view.KeyEvent.KEYCODE_K,
+    )
+
+    private val _keyboard = mutableStateOf(false)
+
+    /** Jugar con un teclado físico (Bluetooth o USB con adaptador). */
+    val keyboardMode: State<Boolean> = _keyboard
+
+    /** Código de tecla (KeyEvent.KEYCODE_*) de cada carril, de izquierda a derecha. */
+    val laneKeys = mutableStateListOf<Int>().apply { addAll(DEFAULT_KEYS) }
+
+    fun setKeyboardMode(on: Boolean) { _keyboard.value = on; save { putBoolean("keyboard", on) } }
+
+    /** Asigna una tecla a un carril; si ya la usaba otro carril, se intercambian. */
+    fun setLaneKey(lane: Int, keyCode: Int) {
+        val other = laneKeys.indexOf(keyCode)
+        if (other >= 0 && other != lane) laneKeys[other] = laneKeys[lane]
+        laneKeys[lane] = keyCode
+        saveKeys()
+    }
+
+    fun resetKeys() {
+        laneKeys.clear()
+        laneKeys.addAll(DEFAULT_KEYS)
+        saveKeys()
+    }
+
+    private fun saveKeys() = save { putString("keys", laneKeys.joinToString(",")) }
+
+    private fun loadKeyboard() {
+        _keyboard.value = prefs.getBoolean("keyboard", false)
+        prefs.getString("keys", null)
+            ?.split(',')?.mapNotNull { it.toIntOrNull() }
+            ?.takeIf { it.size == DEFAULT_KEYS.size }
+            ?.let { laneKeys.clear(); laneKeys.addAll(it) }
+    }
+
+    /** Nombre corto y legible de una tecla ("D", "Espacio", "←"…). */
+    fun keyLabel(keyCode: Int): String = when (keyCode) {
+        in android.view.KeyEvent.KEYCODE_A..android.view.KeyEvent.KEYCODE_Z ->
+            ('A' + (keyCode - android.view.KeyEvent.KEYCODE_A)).toString()
+        in android.view.KeyEvent.KEYCODE_0..android.view.KeyEvent.KEYCODE_9 ->
+            ('0' + (keyCode - android.view.KeyEvent.KEYCODE_0)).toString()
+        android.view.KeyEvent.KEYCODE_SPACE -> "␣"
+        android.view.KeyEvent.KEYCODE_DPAD_LEFT -> "←"
+        android.view.KeyEvent.KEYCODE_DPAD_RIGHT -> "→"
+        android.view.KeyEvent.KEYCODE_DPAD_UP -> "↑"
+        android.view.KeyEvent.KEYCODE_DPAD_DOWN -> "↓"
+        android.view.KeyEvent.KEYCODE_SEMICOLON -> ";"
+        android.view.KeyEvent.KEYCODE_COMMA -> ","
+        android.view.KeyEvent.KEYCODE_PERIOD -> "."
+        android.view.KeyEvent.KEYCODE_SLASH -> "/"
+        else -> android.view.KeyEvent.keyCodeToString(keyCode).removePrefix("KEYCODE_").replace('_', ' ')
+            .let { if (it.startsWith("NUMPAD ")) "Num " + it.removePrefix("NUMPAD ") else it }
+    }
+
     private fun save(block: SharedPreferences.Editor.() -> Unit) {
         if (::prefs.isInitialized) prefs.edit().apply(block).apply()
+    }
+}
+
+/** Canciones marcadas con estrella (favoritas). */
+object SongFavorites {
+    private lateinit var prefs: SharedPreferences
+    private val _paths = mutableStateOf(emptySet<String>())
+    val paths: State<Set<String>> = _paths
+
+    fun init(context: Context) {
+        if (::prefs.isInitialized) return
+        prefs = context.applicationContext.getSharedPreferences("favorites", Context.MODE_PRIVATE)
+        _paths.value = prefs.getStringSet("songs", emptySet()).orEmpty().toSet()
+    }
+
+    fun isFavorite(path: String) = path in _paths.value
+
+    fun toggle(path: String) {
+        _paths.value = if (path in _paths.value) _paths.value - path else _paths.value + path
+        if (::prefs.isInitialized) prefs.edit().putStringSet("songs", _paths.value).apply()
     }
 }

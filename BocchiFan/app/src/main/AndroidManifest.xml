@@ -20,6 +20,17 @@
             </intent-filter>
         </activity>
 
+        <!-- Permite compartir la captura de resultados con otras apps (WhatsApp, etc.). -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
         <!-- Guarda el idioma elegido en la app en Android 12 o anterior. -->
         <service
             android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"

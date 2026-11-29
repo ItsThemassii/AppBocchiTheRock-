@@ -42,6 +42,7 @@ sealed interface Screen {
     data class CharacterDetail(val id: String) : Screen { override val depth = 3 }
     data class Game(val songPath: String, val difficulty: Difficulty) : Screen { override val depth = 3 }
     data class Player(val songPath: String) : Screen { override val depth = 3 }
+    data object Scores : Screen { override val depth = 3 }
 }
 
 private fun Screen.toKey(): String = when (this) {
@@ -54,11 +55,13 @@ private fun Screen.toKey(): String = when (this) {
     Screen.Characters -> "Characters"
     Screen.Songs -> "Songs"
     Screen.Settings -> "Settings"
+    Screen.Scores -> "Scores"
 }
 
 private fun screenFromKey(key: String): Screen = when {
     key.startsWith("CharacterDetail:") -> Screen.CharacterDetail(key.removePrefix("CharacterDetail:"))
     key.startsWith("Player:") -> Screen.Player(key.removePrefix("Player:"))
+    key == "Scores" -> Screen.Scores
     key.startsWith("Game:") -> key.removePrefix("Game:").let { rest ->
         val d = rest.substringBefore(':')
         Screen.Game(rest.substringAfter(':'), runCatching { Difficulty.valueOf(d) }.getOrDefault(Difficulty.Normal))
@@ -119,6 +122,7 @@ fun BocchiApp() {
                 accent = BocchiPinkDeep,
                 onBack = ::pop,
                 onPlay = { song, d -> push(Screen.Game(song.path, d)) },
+                onScores = { push(Screen.Scores) },
             )
             is Screen.Game -> GameScreen(songPath = screen.songPath, difficulty = screen.difficulty, onExit = ::pop)
             Screen.Characters -> CharactersScreen(
@@ -128,6 +132,7 @@ fun BocchiApp() {
             is Screen.CharacterDetail -> CharacterDetailScreen(id = screen.id, onBack = ::pop)
             Screen.Songs -> SongListScreen(onBack = ::pop, onOpen = { song -> push(Screen.Player(song.path)) })
             is Screen.Player -> PlayerScreen(startPath = screen.songPath, onBack = ::pop)
+            Screen.Scores -> com.bocchifan.app.ui.songs.ScoresScreen(onBack = ::pop)
             Screen.Settings -> SettingsScreen(onBack = ::pop)
         }
     }

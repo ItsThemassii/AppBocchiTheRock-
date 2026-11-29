@@ -1,5 +1,15 @@
 package com.bocchifan.app.ui.songs
 
+import com.bocchifan.app.ui.theme.NijikaYellow
+import com.bocchifan.app.ui.components.bocchiClickable
+import com.bocchifan.app.ui.components.UiSound
+import com.bocchifan.app.data.SongFavorites
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.rounded.EmojiEvents
+import androidx.compose.material.icons.rounded.StarBorder
+import androidx.compose.material.icons.rounded.Star
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -58,12 +68,21 @@ import java.text.NumberFormat
 
 /** Elegir canción, dificultad y velocidad antes de jugar. */
 @Composable
-fun SongSelectScreen(title: String, accent: Color, onBack: () -> Unit, onPlay: (Song, Difficulty) -> Unit) {
+fun SongSelectScreen(
+    title: String,
+    accent: Color,
+    onBack: () -> Unit,
+    onPlay: (Song, Difficulty) -> Unit,
+    onScores: () -> Unit = {},
+) {
     SystemBarsAppearance(lightBackground = com.bocchifan.app.ui.theme.PaperIsLight)
     val context = LocalContext.current
-    val songs = remember { SongRepository.all(context) }
+    val allSongs = remember { SongRepository.all(context) }
     val difficulty by GameSettings.difficulty
     val speed by GameSettings.speed
+    val favorites by SongFavorites.paths
+    var onlyFavorites by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    val songs = if (onlyFavorites) allSongs.filter { it.path in favorites } else allSongs
 
     Column(
         Modifier
@@ -73,7 +92,7 @@ fun SongSelectScreen(title: String, accent: Color, onBack: () -> Unit, onPlay: (
     ) {
         ScreenTopBar(title = title, accent = accent, onBack = onBack)
 
-        if (songs.isEmpty()) {
+        if (allSongs.isEmpty()) {
             Text(
                 stringResource(R.string.songs_empty),
                 style = MaterialTheme.typography.bodyLarge,
@@ -121,7 +140,39 @@ fun SongSelectScreen(title: String, accent: Color, onBack: () -> Unit, onPlay: (
                         )
                     }
                 }
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(12.dp))
+                // Filtro de favoritas y acceso a la tabla de puntajes.
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    StickerCard(
+                        color = if (onlyFavorites) NijikaYellow else Color.White,
+                        shadow = if (onlyFavorites) 1.dp else 3.dp,
+                        showTape = false,
+                        onClick = { onlyFavorites = !onlyFavorites },
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                            Icon(if (onlyFavorites) Icons.Rounded.Star else Icons.Rounded.StarBorder, contentDescription = null, tint = Ink, modifier = Modifier.size(20.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text(stringResource(R.string.songs_favorites), color = Ink, fontWeight = FontWeight.Black)
+                        }
+                    }
+                    StickerCard(color = Color.White, shadow = 3.dp, showTape = false, onClick = onScores, modifier = Modifier.weight(1f)) {
+                        Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Rounded.EmojiEvents, contentDescription = null, tint = Ink, modifier = Modifier.size(20.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text(stringResource(R.string.songs_scores), color = Ink, fontWeight = FontWeight.Black)
+                        }
+                    }
+                }
+                if (onlyFavorites && songs.isEmpty()) {
+                    Text(
+                        stringResource(R.string.songs_no_favorites),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = com.bocchifan.app.ui.theme.OnPaperSoft,
+                        modifier = Modifier.padding(top = 16.dp),
+                    )
+                }
+                Spacer(Modifier.height(4.dp))
             }
 
             songs.groupBy { it.album }.forEach { (album, albumSongs) ->
@@ -136,7 +187,7 @@ fun SongSelectScreen(title: String, accent: Color, onBack: () -> Unit, onPlay: (
                     }
                 }
                 items(albumSongs, key = { it.path }) { song ->
-                    SongRow(song, albumSongs.indexOf(song), difficulty) { onPlay(song, difficulty) }
+                    SongRow(song, allSongs.indexOf(song), difficulty, favorite = song.path in favorites) { onPlay(song, difficulty) }
                 }
             }
             item { Spacer(Modifier.height(16.dp)) }
@@ -168,7 +219,7 @@ private fun DifficultyChip(d: Difficulty, selected: Boolean, modifier: Modifier,
 }
 
 @Composable
-private fun SongRow(song: Song, index: Int, difficulty: Difficulty, onClick: () -> Unit) {
+private fun SongRow(song: Song, index: Int, difficulty: Difficulty, favorite: Boolean, onClick: () -> Unit) {
     val context = LocalContext.current
     val record = remember(song.path, difficulty) { GameRecords.get(context, song.path, difficulty) }
     val color = LaneColors[index % LaneColors.size]
@@ -215,6 +266,21 @@ private fun SongRow(song: Song, index: Int, difficulty: Difficulty, onClick: () 
                 } else {
                     Text(stringResource(R.string.songs_no_record), style = MaterialTheme.typography.bodySmall, color = InkSoft)
                 }
+            }
+            // Estrella de favorita (se toca sin empezar la partida).
+            Box(
+                Modifier
+                    .size(44.dp)
+                    .clip(CircleShape)
+                    .bocchiClickable(sound = if (favorite) UiSound.Back else UiSound.Tap) { SongFavorites.toggle(song.path) },
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    if (favorite) Icons.Rounded.Star else Icons.Rounded.StarBorder,
+                    contentDescription = stringResource(R.string.songs_favorite),
+                    tint = if (favorite) Color(0xFFF2B01E) else InkSoft,
+                    modifier = Modifier.size(28.dp),
+                )
             }
             Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = Ink, modifier = Modifier.size(30.dp))
         }

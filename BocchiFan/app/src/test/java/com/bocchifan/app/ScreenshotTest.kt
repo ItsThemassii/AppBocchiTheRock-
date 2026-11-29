@@ -93,6 +93,21 @@ class ScreenshotTest {
     }
 
     @Test
+    @Config(qualifiers = "+h1300dp")
+    fun scores() = shot("16_scores") { com.bocchifan.app.ui.songs.ScoresScreen(onBack = {}) }
+
+    @Test
+    @Config(qualifiers = "+h1700dp")
+    fun settingsKeyboard() {
+        com.bocchifan.app.data.GameSettings.setKeyboardMode(true)
+        try {
+            shot("17_settings_keyboard") { SettingsScreen(onBack = {}) }
+        } finally {
+            com.bocchifan.app.data.GameSettings.setKeyboardMode(false)
+        }
+    }
+
+    @Test
     fun menuDark() = darkShot("13_menu_dark") { MenuScreen(onNavigate = {}) }
 
     @Test

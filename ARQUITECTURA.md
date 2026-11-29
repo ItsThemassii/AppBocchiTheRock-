@@ -235,8 +235,28 @@ por canción (`contenido/imagenes/escenario/`).
 
 ### 5.7 Al terminar
 
-`ResultsOverlay` muestra el rango (SS, S, A, B, C, D), los juicios y si es récord.
-`GameRecords` guarda el mejor resultado de cada canción y dificultad en el teléfono (`SharedPreferences`).
+`ResultsOverlay` muestra el rango (SS, S, A, B, C, D), los juicios, la dificultad, la velocidad de notas
+y si es récord. `GameRecords` guarda el mejor resultado de cada canción y dificultad en el teléfono
+(`SharedPreferences`), y `ScoresScreen` (botón **Puntajes**) los muestra todos en una tabla.
+
+**Compartir**: la parte de la tarjeta con el resultado se "graba" en una capa gráfica
+(`rememberGraphicsLayer` + `drawWithContent`) y se convierte en imagen PNG. Esa imagen se guarda en la
+caché de la app y se entrega a otras apps (WhatsApp, Instagram…) mediante un `FileProvider`, que da
+permiso temporal para leer solo ese archivo.
+
+### 5.8 Modo teclado
+
+Con un teclado físico (Bluetooth o USB con adaptador OTG), la pantalla de juego pide el *foco* y recibe
+las teclas con `onPreviewKeyEvent`. Cada carril tiene un código de tecla (`GameSettings.laneKeys`,
+por defecto D F Espacio J K): **pulsar** una tecla es como poner el dedo en el carril y **soltarla** es
+levantarlo (así funcionan también las notas largas). Las repeticiones automáticas de una tecla mantenida
+se ignoran. En **Ajustes → Juego** se activa el modo y se reasigna cada carril: una ventana espera a que
+pulses la tecla nueva; si ya la usaba otro carril, se intercambian.
+
+### 5.9 Favoritas
+
+`SongFavorites` guarda el conjunto de canciones marcadas con ⭐ y la lista de **Jugar** puede filtrarse
+para ver solo esas.
 
 ---
 
