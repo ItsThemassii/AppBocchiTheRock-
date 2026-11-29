@@ -153,6 +153,21 @@ otra vez; el ruido se "suaviza" y queda un tono que se apaga como una cuerda pul
 3. `CharactersScreen` muestra la lista; `CharacterDetailScreen`, la ficha.
 4. El retrato sale de `contenido/imagenes/personajes/<id>.png`; si no existe, se dibuja la inicial.
 
+### 4.7 Actualizaciones (`data/AppUpdater.kt`, `ui/update/UpdateUi.kt`)
+
+Al abrir la app, `AppUpdater` pregunta a la API de GitHub cuál es el **último Release** del repositorio de
+APKs (`releases/latest`). Si su etiqueta (por ejemplo `v1.2.1`) es mayor que la versión instalada, el menú
+muestra "¡Nueva versión!" con las novedades (el texto del Release) y un botón para actualizar:
+
+1. El APK se descarga con el `DownloadManager` de Android (con barra de progreso y notificación).
+2. Se abre el instalador de Android con el archivo, compartido mediante el `FileProvider`.
+3. La primera vez Android pide permitir "instalar apps desconocidas"; al volver, la instalación sigue sola.
+
+En **Ajustes → Acerca de** está el botón **Buscar actualización** para hacerlo a mano.
+**Para publicar una versión nueva** basta con subir `versionName`, compilar y crear un Release en el
+repositorio de APKs con la etiqueta `vX.Y.Z` y el `.apk` adjunto. Las actualizaciones solo se instalan si
+el APK está firmado con la misma clave que el anterior (por eso conviene compilar siempre en el mismo PC).
+
 ---
 
 ## 5. El juego de ritmo (la parte más interesante)
@@ -312,8 +327,9 @@ El proyecto se planificó primero y luego se construyó en **4 fases**:
    de guitarra y ráfagas al tocar, reproductor con letras, tema oscuro, fondos de concierto, cut-ins y
    festejo de FULL COMBO.
 
-Después llegaron las actualizaciones: **1.1.0** (modo teclado, favoritas, puntajes y compartir) y
-**1.2.0** (modo mando con los botones de Guitar Hero y el japonés como tercer idioma).
+Después llegaron las actualizaciones: **1.1.0** (modo teclado, favoritas, puntajes y compartir),
+**1.2.0** (modo mando con los botones de Guitar Hero y el japonés como tercer idioma) y **1.2.1**
+(actualizaciones por internet desde la propia app).
 
 ### Problemas que encontramos (y cómo se resolvieron)
 

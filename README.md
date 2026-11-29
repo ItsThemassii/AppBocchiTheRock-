@@ -3,7 +3,7 @@
 App para Android hecha con cariño por fans de **Bocchi the Rock!**: un juego de ritmo con las canciones
 de Kessoku Band, fichas de los personajes, un reproductor con letras y mucho estilo "cuaderno con stickers".
 
-**Versión 1.2.0** · Kotlin + Jetpack Compose · Android 8.0 o superior
+**Versión 1.2.1** · Kotlin + Jetpack Compose · Android 8.0 o superior
 
 <p align="center">
   <img src="docs/capturas/portada.png" width="230" alt="Portada">
@@ -41,6 +41,8 @@ de Kessoku Band, fichas de los personajes, un reproductor con letras y mucho est
 - 🎧 **Reproductor** con la portada de cada canción, aleatorio/repetir y **letras**: el botón *Buscar*
   abre el navegador, pegas la letra y se guarda. Si trae tiempos (LRC), se ilumina al ritmo.
 - 🎵 **OST de fondo** en los menús y **sonidos de guitarra** con estrellitas al tocar cada botón.
+- 🔄 **Actualizaciones por internet**: al abrir la app se busca una versión nueva en los Releases de GitHub;
+  si la hay, avisa, la descarga e instala sin pasar por GitHub (también desde **Ajustes → Buscar actualización**).
 - 🌙 **Tema claro y oscuro**, y textos en **español, inglés y japonés** (日本語), incluidas las fichas de los personajes.
 
 ---

@@ -168,6 +168,8 @@ fun SettingsScreen(onBack: () -> Unit) {
                     style = MaterialTheme.typography.labelMedium,
                     color = InkSoft,
                 )
+                Spacer(Modifier.height(12.dp))
+                com.bocchifan.app.ui.update.UpdatePanel(Modifier.fillMaxWidth())
             }
         }
     }

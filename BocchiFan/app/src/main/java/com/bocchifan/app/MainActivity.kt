@@ -21,6 +21,9 @@ class MainActivity : AppCompatActivity() {
         MusicPlayer.init(this)
         GameSettings.init(this)
         com.bocchifan.app.data.SongFavorites.init(this)
+        com.bocchifan.app.data.AppUpdater.init(this)
+        // Al abrir la app (no al girar ni cambiar de idioma) mira si hay una versión nueva en GitHub.
+        if (savedInstanceState == null) com.bocchifan.app.data.AppUpdater.checkOnLaunch()
         enableEdgeToEdge()
         UiSounds.init(this)
         com.bocchifan.app.ui.theme.Palette.init(this)
@@ -38,6 +41,11 @@ class MainActivity : AppCompatActivity() {
     override fun onStart() {
         super.onStart()
         MusicPlayer.onForeground()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        com.bocchifan.app.data.AppUpdater.onResume()
     }
 
     override fun onStop() {

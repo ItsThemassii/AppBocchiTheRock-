@@ -3,6 +3,8 @@ package com.bocchifan.app
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -206,6 +208,31 @@ class ScreenshotTest {
             shot("18_settings_pad") { SettingsScreen(onBack = {}) }
         } finally {
             com.bocchifan.app.data.GameSettings.setPadMode(false)
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "+h1200dp")
+    fun updateStates() {
+        val release = com.bocchifan.app.data.AppUpdater.Release("1.2.1", "", "", 227_600_000)
+        val states = listOf(
+            com.bocchifan.app.data.AppUpdater.State.Idle,
+            com.bocchifan.app.data.AppUpdater.State.Available(release),
+            com.bocchifan.app.data.AppUpdater.State.Downloading(release, 0.42f),
+            com.bocchifan.app.data.AppUpdater.State.UpToDate,
+            com.bocchifan.app.data.AppUpdater.State.Failed(com.bocchifan.app.data.AppUpdater.Failure.Network),
+        )
+        shot("23_update_states") {
+            androidx.compose.foundation.layout.Column(
+                Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color(0xFFFFF6EE)).padding(16.dp),
+                verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(14.dp),
+            ) {
+                states.forEach { s ->
+                    com.bocchifan.app.ui.components.StickerCard(color = androidx.compose.ui.graphics.Color.White, showTape = false) {
+                        com.bocchifan.app.ui.update.UpdatePanelContent(s, Modifier.padding(14.dp))
+                    }
+                }
+            }
         }
     }
 

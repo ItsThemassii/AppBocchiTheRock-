@@ -2,4 +2,6 @@
 <!-- Carpeta temporal desde la que se comparten las capturas de resultados. -->
 <paths>
     <cache-path name="compartir" path="compartir/" />
+    <!-- APK descargado por el buscador de actualizaciones. -->
+    <external-files-path name="actualizaciones" path="Download/" />
 </paths>

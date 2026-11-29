@@ -145,4 +145,25 @@
     <string name="settings_music_enabled">Background music</string>
     <string name="settings_music_volume">Volume</string>
     <string name="settings_music_empty">No songs yet. Put the OST files in the project\'s contenido/musica folder and reinstall the app.</string>
+
+    <!-- Updates -->
+    <string name="update_check">Check for updates</string>
+    <string name="update_checking">Checking for updates…</string>
+    <string name="update_up_to_date">You have the latest version ✓</string>
+    <string name="update_check_again">Check again</string>
+    <string name="update_available_title">New version!</string>
+    <string name="update_available">Bocchi Fan %1$s is available (%2$d MB).</string>
+    <string name="update_wifi_hint">It is a big file: Wi-Fi is recommended.</string>
+    <string name="update_whats_new">What is new</string>
+    <string name="update_download">Download and install</string>
+    <string name="update_later">Not now</string>
+    <string name="update_background">Continue in background</string>
+    <string name="update_downloading">Downloading… %1$d%%</string>
+    <string name="update_ready">Download complete.</string>
+    <string name="update_install">Install</string>
+    <string name="update_permission">To install it, allow Bocchi Fan to install apps and come back here.</string>
+    <string name="update_grant">Allow</string>
+    <string name="update_error_network">Could not connect. Check your internet.</string>
+    <string name="update_error_download">The download failed.</string>
+    <string name="update_retry">Try again</string>
 </resources>

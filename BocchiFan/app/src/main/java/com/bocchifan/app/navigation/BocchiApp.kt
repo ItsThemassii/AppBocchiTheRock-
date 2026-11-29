@@ -136,4 +136,7 @@ fun BocchiApp() {
             Screen.Settings -> SettingsScreen(onBack = ::pop)
         }
     }
+
+    // Aviso de versión nueva: solo en el menú, para no interrumpir una partida ni la portada.
+    if (current == Screen.Menu) com.bocchifan.app.ui.update.UpdatePrompt()
 }
