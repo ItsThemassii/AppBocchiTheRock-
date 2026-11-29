@@ -120,4 +120,4 @@ El ícono de la app usa una imagen de Bocchi del anime, recortada como sticker (
 
 ---
 
-<p align="center">Hecho con ♥ por <b>Massi</b></p>
+<p align="center">Hecho con cariño, amor y timepo xd por <b>Massi</b></p>
