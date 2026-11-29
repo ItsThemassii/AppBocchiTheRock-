@@ -46,6 +46,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.os.LocaleListCompat
 import com.bocchifan.app.R
@@ -69,7 +70,7 @@ import com.bocchifan.app.ui.theme.InkSoft
 import com.bocchifan.app.ui.theme.KitaRed
 
 /** Idiomas que ofrece la app. Una etiqueta vacía significa "seguir al sistema". */
-private enum class AppLanguage(val tag: String) { System(""), Spanish("es"), English("en") }
+private enum class AppLanguage(val tag: String) { System(""), Spanish("es"), English("en"), Japanese("ja") }
 
 @Composable
 fun SettingsScreen(onBack: () -> Unit) {
@@ -113,12 +114,16 @@ fun SettingsScreen(onBack: () -> Unit) {
             }
 
             Section(Icons.Rounded.Language, stringResource(R.string.settings_language)) {
+                // 2 × 2: con cuatro idiomas en una sola fila los nombres no caben.
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                AppLanguage.entries.chunked(2).forEach { pair ->
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                    AppLanguage.entries.forEach { language ->
+                    pair.forEach { language ->
                         val label = when (language) {
                             AppLanguage.System -> stringResource(R.string.lang_system)
                             AppLanguage.Spanish -> stringResource(R.string.lang_es)
                             AppLanguage.English -> stringResource(R.string.lang_en)
+                            AppLanguage.Japanese -> stringResource(R.string.lang_ja)
                         }
                         LanguageChip(
                             label = label,
@@ -136,6 +141,8 @@ fun SettingsScreen(onBack: () -> Unit) {
                             },
                         )
                     }
+                }
+                }
                 }
             }
 
@@ -291,29 +298,76 @@ private fun GameSettingsSection() {
     )
 
     Spacer(Modifier.height(10.dp))
-    KeyboardSettings()
+    InputMappingSettings(
+        title = stringResource(R.string.settings_keyboard),
+        hint = stringResource(R.string.settings_keyboard_hint),
+        keysTitle = stringResource(R.string.settings_keyboard_keys),
+        tip = stringResource(R.string.settings_keyboard_tip),
+        enabled = GameSettings.keyboardMode.value,
+        onEnabled = GameSettings::setKeyboardMode,
+        keys = GameSettings.laneKeys,
+        laneCaption = { lane -> "${lane + 1}" },
+        onKey = GameSettings::setLaneKey,
+        onReset = GameSettings::resetKeys,
+        captureHint = stringResource(R.string.settings_keyboard_press_hint),
+    )
+    Spacer(Modifier.height(14.dp))
+    val frets = listOf(
+        stringResource(R.string.fret_green),
+        stringResource(R.string.fret_red),
+        stringResource(R.string.fret_yellow),
+        stringResource(R.string.fret_blue),
+        stringResource(R.string.fret_orange),
+    )
+    InputMappingSettings(
+        title = stringResource(R.string.settings_pad),
+        hint = stringResource(R.string.settings_pad_hint),
+        keysTitle = stringResource(R.string.settings_pad_keys),
+        tip = stringResource(R.string.settings_pad_tip),
+        enabled = GameSettings.padMode.value,
+        onEnabled = GameSettings::setPadMode,
+        keys = GameSettings.padKeys,
+        laneCaption = { lane -> frets[lane] },
+        onKey = GameSettings::setPadKey,
+        onReset = GameSettings::resetPad,
+        captureHint = stringResource(R.string.settings_pad_press_hint),
+    )
 }
 
-/** Modo teclado: activar y elegir la tecla de cada uno de los 5 carriles. */
+/**
+ * Activar un modo de control (teclado o mando) y elegir la tecla/botón de cada uno de los 5 carriles.
+ * Al tocar un carril se abre una ventana que espera la pulsación.
+ */
 @Composable
-private fun KeyboardSettings() {
-    val keyboard by GameSettings.keyboardMode
+private fun InputMappingSettings(
+    title: String,
+    hint: String,
+    keysTitle: String,
+    tip: String,
+    enabled: Boolean,
+    onEnabled: (Boolean) -> Unit,
+    keys: List<Int>,
+    laneCaption: (Int) -> String,
+    onKey: (lane: Int, keyCode: Int) -> Unit,
+    onReset: () -> Unit,
+    captureHint: String,
+) {
     var capturing by remember { mutableStateOf<Int?>(null) } // carril que espera una tecla
 
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text(stringResource(R.string.settings_keyboard), style = MaterialTheme.typography.bodyLarge, color = Ink)
-            Text(stringResource(R.string.settings_keyboard_hint), style = MaterialTheme.typography.bodySmall, color = InkSoft)
+            Text(title, style = MaterialTheme.typography.bodyLarge, color = Ink)
+            Text(hint, style = MaterialTheme.typography.bodySmall, color = InkSoft)
         }
-        BocchiSwitch(checked = keyboard, onCheckedChange = GameSettings::setKeyboardMode)
+        BocchiSwitch(checked = enabled, onCheckedChange = onEnabled)
     }
-    if (!keyboard) return
+    if (!enabled) return
 
     Spacer(Modifier.height(10.dp))
-    Text(stringResource(R.string.settings_keyboard_keys), style = MaterialTheme.typography.labelLarge, color = InkSoft)
+    Text(keysTitle, style = MaterialTheme.typography.labelLarge, color = InkSoft)
     Spacer(Modifier.height(8.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-        GameSettings.laneKeys.forEachIndexed { lane, code ->
+        keys.forEachIndexed { lane, code ->
             StickerCard(
                 color = com.bocchifan.app.game.LaneColors[lane],
                 shadow = 3.dp,
@@ -322,7 +376,14 @@ private fun KeyboardSettings() {
                 modifier = Modifier.weight(1f),
             ) {
                 Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("${lane + 1}", style = MaterialTheme.typography.labelSmall, color = Ink)
+                    Text(
+                        laneCaption(lane),
+                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp, letterSpacing = 0.sp),
+                        color = Ink,
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Visible,
+                    )
                     Text(
                         GameSettings.keyLabel(code),
                         style = MaterialTheme.typography.titleMedium,
@@ -336,14 +397,9 @@ private fun KeyboardSettings() {
     }
     Spacer(Modifier.height(8.dp))
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(
-            stringResource(R.string.settings_keyboard_tip),
-            style = MaterialTheme.typography.bodySmall,
-            color = InkSoft,
-            modifier = Modifier.weight(1f),
-        )
+        Text(tip, style = MaterialTheme.typography.bodySmall, color = InkSoft, modifier = Modifier.weight(1f))
         Spacer(Modifier.width(8.dp))
-        StickerCard(color = Color.White, shadow = 3.dp, showTape = false, sound = UiSound.Back, onClick = { GameSettings.resetKeys() }) {
+        StickerCard(color = Color.White, shadow = 3.dp, showTape = false, sound = UiSound.Back, onClick = onReset) {
             Text(
                 stringResource(R.string.settings_keyboard_reset),
                 style = MaterialTheme.typography.labelLarge,
@@ -356,8 +412,9 @@ private fun KeyboardSettings() {
     capturing?.let { lane ->
         KeyCaptureDialog(
             lane = lane,
+            hint = captureHint,
             onKey = { code ->
-                GameSettings.setLaneKey(lane, code)
+                onKey(lane, code)
                 UiSounds.play(UiSound.Tap)
                 capturing = null
             },
@@ -368,7 +425,7 @@ private fun KeyboardSettings() {
 
 /** Ventana que espera a que se pulse una tecla del teclado físico. */
 @Composable
-private fun KeyCaptureDialog(lane: Int, onKey: (Int) -> Unit, onDismiss: () -> Unit) {
+private fun KeyCaptureDialog(lane: Int, hint: String, onKey: (Int) -> Unit, onDismiss: () -> Unit) {
     val focus = remember { androidx.compose.ui.focus.FocusRequester() }
     androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss) {
         Box(
@@ -394,7 +451,7 @@ private fun KeyCaptureDialog(lane: Int, onKey: (Int) -> Unit, onDismiss: () -> U
                     )
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        stringResource(R.string.settings_keyboard_press_hint),
+                        hint,
                         style = MaterialTheme.typography.bodySmall,
                         color = InkSoft,
                         textAlign = TextAlign.Center,

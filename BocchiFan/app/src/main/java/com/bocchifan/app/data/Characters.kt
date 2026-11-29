@@ -9,14 +9,22 @@ import androidx.compose.ui.platform.LocalConfiguration
 import org.json.JSONArray
 import org.json.JSONObject
 
-/** Texto en español e inglés. */
-data class Localized(val es: String, val en: String) {
-    fun get(english: Boolean): String = if (english && en.isNotBlank()) en else es
+/** Texto en español, inglés y japonés. Si falta el japonés se usa el inglés; si falta el inglés, el español. */
+data class Localized(val es: String, val en: String, val ja: String = "") {
+    fun get(language: String): String = when {
+        language == "ja" && ja.isNotBlank() -> ja
+        (language == "ja" || language == "en") && en.isNotBlank() -> en
+        else -> es
+    }
 }
 
-/** Lista de textos en español e inglés (párrafos, curiosidades). */
-data class LocalizedList(val es: List<String>, val en: List<String>) {
-    fun get(english: Boolean): List<String> = if (english && en.isNotEmpty()) en else es
+/** Lista de textos en español, inglés y japonés (párrafos, curiosidades). */
+data class LocalizedList(val es: List<String>, val en: List<String>, val ja: List<String> = emptyList()) {
+    fun get(language: String): List<String> = when {
+        language == "ja" && ja.isNotEmpty() -> ja
+        (language == "ja" || language == "en") && en.isNotEmpty() -> en
+        else -> es
+    }
 
     companion object {
         val Empty = LocalizedList(emptyList(), emptyList())
@@ -47,18 +55,18 @@ data class Character(
     val initial: String get() = id.take(1).uppercase()
 }
 
-/** true si la app se muestra en inglés. */
+/** Idioma en que se muestra la app: "es", "en" o "ja". */
 @Composable
 @ReadOnlyComposable
-fun isEnglish(): Boolean = LocalConfiguration.current.locales[0].language == "en"
+fun appLanguage(): String = LocalConfiguration.current.locales[0].language
 
 @Composable
 @ReadOnlyComposable
-fun Localized.text(): String = get(isEnglish())
+fun Localized.text(): String = get(appLanguage())
 
 @Composable
 @ReadOnlyComposable
-fun LocalizedList.texts(): List<String> = get(isEnglish())
+fun LocalizedList.texts(): List<String> = get(appLanguage())
 
 /**
  * Lee las fichas desde `contenido/datos/personajes.json` (assets/datos/personajes.json).
@@ -118,23 +126,24 @@ object CharacterRepository {
     private fun JSONObject.optStringOrNull(key: String): String? =
         if (has(key) && !isNull(key)) optString(key).takeIf { it.isNotBlank() } else null
 
-    /** Acepta "texto" (igual en ambos idiomas) o {"es": "...", "en": "..."}. */
+    /** Acepta "texto" (igual en todos los idiomas) o {"es": "...", "en": "...", "ja": "..."}. */
     private fun JSONObject.localized(key: String): Localized? {
         if (!has(key) || isNull(key)) return null
         return when (val v = get(key)) {
-            is JSONObject -> Localized(v.optString("es"), v.optString("en"))
-            else -> v.toString().takeIf { it.isNotBlank() }?.let { Localized(it, it) }
+            is JSONObject -> Localized(v.optString("es"), v.optString("en"), v.optString("ja"))
+            else -> v.toString().takeIf { it.isNotBlank() }?.let { Localized(it, it, it) }
         }
     }
 
-    /** Acepta ["..."] o {"es": ["..."], "en": ["..."]}. */
+    /** Acepta ["..."] o {"es": ["..."], "en": ["..."], "ja": ["..."]}. */
     private fun JSONObject.localizedList(key: String): LocalizedList {
         if (!has(key) || isNull(key)) return LocalizedList.Empty
         return when (val v = get(key)) {
-            is JSONArray -> v.strings().let { LocalizedList(it, it) }
+            is JSONArray -> v.strings().let { LocalizedList(it, it, it) }
             is JSONObject -> LocalizedList(
                 v.optJSONArray("es")?.strings().orEmpty(),
                 v.optJSONArray("en")?.strings().orEmpty(),
+                v.optJSONArray("ja")?.strings().orEmpty(),
             )
             else -> LocalizedList.Empty
         }

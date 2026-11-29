@@ -337,7 +337,12 @@ fun PlayerScreen(startPath: String, onBack: () -> Unit) {
 
 /** Abre el navegador buscando la letra de la canción (solo se envía el título). */
 private fun openLyricsSearch(context: Context, title: String, synced: Boolean) {
-    val query = if (synced) "$title Kessoku Band lrc lyrics" else "$title Kessoku Band letra lyrics"
+    val japanese = context.resources.configuration.locales[0].language == "ja"
+    val query = when {
+        synced -> "$title Kessoku Band lrc lyrics"
+        japanese -> "$title 結束バンド 歌詞"
+        else -> "$title Kessoku Band letra lyrics"
+    }
     val url = "https://www.google.com/search?q=" + java.net.URLEncoder.encode(query, "UTF-8")
     runCatching {
         context.startActivity(

@@ -197,4 +197,43 @@ class ScreenshotTest {
     @Test
     @Config(qualifiers = "+en")
     fun menuEnglish() = shot("05_menu_en") { MenuScreen(onNavigate = {}) }
+
+    @Test
+    @Config(qualifiers = "+h2200dp")
+    fun settingsPad() {
+        com.bocchifan.app.data.GameSettings.setPadMode(true)
+        try {
+            shot("18_settings_pad") { SettingsScreen(onBack = {}) }
+        } finally {
+            com.bocchifan.app.data.GameSettings.setPadMode(false)
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "+ja")
+    fun menuJapanese() = shot("19_menu_ja") { MenuScreen(onNavigate = {}) }
+
+    @Test
+    @Config(qualifiers = "+ja")
+    fun characterBocchiJapanese() = shot("20_character_bocchi_ja") { CharacterDetailScreen(id = "bocchi", onBack = {}) }
+
+    @Test
+    @Config(qualifiers = "ja-w360dp-h1700dp-xxhdpi")
+    fun settingsJapanese() = shot("21_settings_ja") { SettingsScreen(onBack = {}) }
+
+    @Test
+    @Config(qualifiers = "ja-w860dp-h400dp-xxhdpi")
+    fun resultsJapanese() = shot("22_results_ja") {
+        val result = GameResult(
+            score = 987_654,
+            accuracy = 0.97f,
+            rank = Rank.S,
+            maxCombo = 512,
+            counts = mapOf(Judgment.Perfect to 480, Judgment.Great to 40, Judgment.Good to 3, Judgment.Bad to 0, Judgment.Miss to 2),
+            failed = false,
+        )
+        Box(Modifier.fillMaxSize().background(StageDark)) {
+            ResultsOverlay("ギターと孤独と蒼い惑星", Difficulty.Hard, result, newRecord = false, onRetry = {}, onExit = {})
+        }
+    }
 }

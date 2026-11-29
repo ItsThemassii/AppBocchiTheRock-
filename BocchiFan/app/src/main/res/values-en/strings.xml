@@ -98,8 +98,18 @@
     <string name="settings_keyboard_keys">Lane keys (left to right)</string>
     <string name="settings_keyboard_tip">Tap a lane and press the key you want. In game, Esc pauses and Enter resumes.</string>
     <string name="settings_keyboard_reset">Reset</string>
-    <string name="settings_keyboard_press">Press a key for lane %1$d</string>
+    <string name="settings_keyboard_press">Press a key or button for lane %1$d</string>
     <string name="settings_keyboard_press_hint">Use the connected keyboard (Bluetooth or USB).</string>
+    <string name="settings_pad">Controller mode</string>
+    <string name="settings_pad_hint">Play with a Bluetooth or USB controller: Xbox, PlayStation or a Guitar Hero guitar.</string>
+    <string name="settings_pad_keys">Lane buttons (like Guitar Hero frets)</string>
+    <string name="settings_pad_tip">Guitar Hero style by default: green A, red B, yellow Y, blue X, orange LB. Start pauses and resumes.</string>
+    <string name="settings_pad_press_hint">Press the button on the connected controller.</string>
+    <string name="fret_green">Green</string>
+    <string name="fret_red">Red</string>
+    <string name="fret_yellow">Yellow</string>
+    <string name="fret_blue">Blue</string>
+    <string name="fret_orange">Orange</string>
 
     <!-- Music -->
     <string name="now_playing">Now playing</string>

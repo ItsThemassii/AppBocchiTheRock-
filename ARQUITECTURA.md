@@ -14,7 +14,7 @@
 | **Jugar** | Un juego de ritmo tipo *Guitar Hero* / *BanG Dream*: las notas caen por 5 carriles en perspectiva y hay que tocarlas a tiempo con la música del álbum. |
 | **Personajes** | Fichas de 12 personajes: edad, estatura, cumpleaños, seiyū, biografía y curiosidades. |
 | **Canciones** | Un reproductor de música con la portada de cada canción y la letra (que el usuario pega), sincronizada si trae tiempos. |
-| **Ajustes** | Idioma (español/inglés), tema claro/oscuro, música, sonidos y sincronía del juego. |
+| **Ajustes** | Idioma (español/inglés/japonés), tema claro/oscuro, música, sonidos y sincronía del juego. |
 
 Además tiene música de fondo (el OST del anime), sonidos de guitarra al tocar los botones y animaciones con estrellitas, púas y notas musicales.
 
@@ -50,7 +50,7 @@ Proyecto Bocchi The Rock!/
 │   │       ├── main/
 │   │       │   ├── AndroidManifest.xml
 │   │       │   ├── java/com/bocchifan/app/   ← TODO el código Kotlin (ver sección 4)
-│   │       │   └── res/                       ← textos (español/inglés), ícono, sonidos
+│   │       │   └── res/                       ← textos (español/inglés/japonés), ícono, sonidos
 │   │       └── test/                          ← pruebas y capturas automáticas
 │   ├── gradle/libs.versions.toml  ← lista de librerías y sus versiones
 │   └── gradlew / gradlew.bat      ← para compilar desde la terminal
@@ -122,7 +122,9 @@ guarda (`rememberSaveable`) para que no se pierda al girar el teléfono o cambia
 - **Tema claro/oscuro**: el objeto `Palette` guarda qué tema eligió el usuario. Los colores del "papel"
   (`Paper`, `OnPaper`, `CardShadow`…) son *propiedades que leen ese estado*, así que al cambiar el tema
   toda la app se repinta sola.
-- **Idiomas**: los textos están en `res/values/strings.xml` (español) y `res/values-en/strings.xml` (inglés).
+- **Idiomas**: los textos están en `res/values/strings.xml` (español), `res/values-en/strings.xml` (inglés)
+  y `res/values-ja/strings.xml` (japonés). Android elige el archivo según el idioma; en **Ajustes** se puede
+  forzar uno con `AppCompatDelegate.setApplicationLocales`.
 
 ### 4.4 Sonidos y animaciones al tocar (`ui/components/TapFeedback.kt`)
 
@@ -145,7 +147,8 @@ otra vez; el ruido se "suaviza" y queda un tono que se apaga como una cuerda pul
 
 ### 4.6 Personajes (`data/Characters.kt`, `ui/characters/`)
 
-1. `contenido/datos/personajes.json` tiene los datos, con textos en español (`es`) e inglés (`en`).
+1. `contenido/datos/personajes.json` tiene los datos, con textos en español (`es`), inglés (`en`) y japonés
+   (`ja`). `Localized.get(idioma)` elige el texto; si falta el japonés usa el inglés, y si falta este, el español.
 2. `CharacterRepository` lee el JSON (con `org.json`, que ya viene en Android) y crea objetos `Character`.
 3. `CharactersScreen` muestra la lista; `CharacterDetailScreen`, la ficha.
 4. El retrato sale de `contenido/imagenes/personajes/<id>.png`; si no existe, se dibuja la inicial.
@@ -253,7 +256,15 @@ levantarlo (así funcionan también las notas largas). Las repeticiones automát
 se ignoran. En **Ajustes → Juego** se activa el modo y se reasigna cada carril: una ventana espera a que
 pulses la tecla nueva; si ya la usaba otro carril, se intercambian.
 
-### 5.9 Favoritas
+### 5.9 Modo mando
+
+Funciona igual que el teclado: un mando (Xbox, PlayStation o una guitarra de Guitar Hero) envía a Android
+"teclas" especiales como `KEYCODE_BUTTON_A`. `GameSettings.padKeys` guarda el botón de cada carril; por
+defecto copia los colores de Guitar Hero: **verde A, rojo B, amarillo Y, azul X y naranja LB**. Start
+pausa y continúa, y los demás botones del mando se ignoran para que no hagan nada raro. Se reasignan en
+**Ajustes → Juego → Modo mando**, igual que las teclas.
+
+### 5.10 Favoritas
 
 `SongFavorites` guarda el conjunto de canciones marcadas con ⭐ y la lista de **Jugar** puede filtrarse
 para ver solo esas.
@@ -300,6 +311,9 @@ El proyecto se planificó primero y luego se construyó en **4 fases**:
 4. **Fase 4 — Pulido**: música de fondo, pantalla de carga con GIFs, Bocchi "sticker" en el menú, sonidos
    de guitarra y ráfagas al tocar, reproductor con letras, tema oscuro, fondos de concierto, cut-ins y
    festejo de FULL COMBO.
+
+Después llegaron las actualizaciones: **1.1.0** (modo teclado, favoritas, puntajes y compartir) y
+**1.2.0** (modo mando con los botones de Guitar Hero y el japonés como tercer idioma).
 
 ### Problemas que encontramos (y cómo se resolvieron)
 

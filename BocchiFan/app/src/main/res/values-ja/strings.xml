@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Bocchi Fan</string>
+
+    <!-- Title -->
+    <string name="title_kicker">結束バンド · ファンアプリ</string>
+    <string name="title_tap">タップしてスタート</string>
+    <string name="title_disclaimer">非公式ファンアプリ · 個人利用</string>
+    <string name="credit_made_with">made with</string>
+    <string name="credit_by">by</string>
+
+    <!-- Menu -->
+    <string name="menu_greeting">きょ、今日はなにする…？</string>
+    <string name="menu_play">プレイ</string>
+    <string name="menu_play_desc">曲に合わせてタップしよう</string>
+    <string name="menu_characters">キャラ</string>
+    <string name="menu_characters_desc">バンドのプロフィールなど</string>
+    <string name="menu_songs">楽曲</string>
+    <string name="menu_songs_desc">歌詞つきでアルバムを聴く</string>
+    <string name="menu_settings">設定</string>
+    <string name="menu_settings_desc">言語とアプリについて</string>
+    <string name="menu_lineup">メンバー</string>
+
+    <!-- Coming soon -->
+    <string name="coming_soon_title">近日公開</string>
+    <string name="coming_soon_body">ぼっちちゃんは箱に隠れています…このセクションは%1$sで登場します。</string>
+    <string name="phase_2">フェーズ2</string>
+    <string name="phase_3">フェーズ3</string>
+
+    <!-- Settings -->
+    <string name="back">戻る</string>
+    <string name="settings_language">言語</string>
+    <string name="settings_theme">テーマ</string>
+    <string name="theme_light">ライト</string>
+    <string name="theme_dark">ダーク</string>
+    <string name="lang_system">システム</string>
+    <string name="settings_about">このアプリについて</string>
+    <string name="settings_about_body">『ぼっち・ざ・ろっく！』の非公式ファンアプリです。個人利用のみを目的としています。キャラクター、イラスト、楽曲の権利はそれぞれの権利者に帰属します。</string>
+    <string name="settings_version">バージョン %1$s</string>
+
+    <!-- Characters -->
+    <string name="characters_secondary">サブキャラクター</string>
+    <string name="characters_empty">プロフィールが見つかりません。contenido/datos/personajes.json を確認してください。</string>
+    <string name="characters_source">データ：Bocchi the Rock! Wiki（Fandom）</string>
+    <string name="section_profile">プロフィール</string>
+    <string name="section_bio">紹介</string>
+    <string name="section_facts">豆知識</string>
+    <string name="stat_age">年齢</string>
+    <string name="stat_birthday">誕生日</string>
+    <string name="stat_height">身長</string>
+    <string name="stat_blood">血液型</string>
+    <string name="stat_school">学校</string>
+    <string name="stat_band">所属</string>
+    <string name="stat_voice">声優</string>
+
+    <!-- Game -->
+    <string name="difficulty_easy">かんたん</string>
+    <string name="difficulty_normal">ふつう</string>
+    <string name="difficulty_hard">むずかしい</string>
+    <string name="difficulty_expert">エキスパート</string>
+    <string name="songs_empty">まだ曲がありません。プロジェクトの contenido/canciones フォルダ（アルバムごとにサブフォルダ）に音声ファイルを入れて、アプリを再インストールしてください。</string>
+    <string name="songs_difficulty">難易度</string>
+    <string name="songs_speed">ノーツの速さ</string>
+    <string name="songs_best">ベスト：%1$s</string>
+    <string name="songs_no_record">未プレイ</string>
+    <string name="songs_favorites">お気に入り</string>
+    <string name="songs_favorite">お気に入り</string>
+    <string name="songs_scores">スコア</string>
+    <string name="songs_no_favorites">お気に入りはまだありません。曲の横の★をタップして登録しよう。</string>
+    <string name="scores_played">プレイ済み</string>
+    <string name="scores_rank_ss">SSランク</string>
+    <string name="scores_empty">まだ記録がありません。曲をプレイしよう！</string>
+    <string name="game_speed">速さ %1$d</string>
+    <string name="game_share">シェア</string>
+    <string name="share_text">Bocchi Fanで「%3$s」を%1$s点（ランク%2$s）でクリアしたよ！🎸</string>
+    <string name="share_chooser">結果をシェア</string>
+    <string name="game_loading">曲を解析中…</string>
+    <string name="game_loading_hint">時間がかかるのは初回だけ。次からはすぐに読み込めます。</string>
+    <string name="game_paused">一時停止</string>
+    <string name="game_resume">再開</string>
+    <string name="game_restart">リトライ</string>
+    <string name="game_quit">やめる</string>
+    <string name="game_choose_song">曲を選ぶ</string>
+    <string name="game_failed">ライブ失敗…</string>
+    <string name="game_failed_hint">ぼ、ぼっちちゃんがステージで気絶しちゃった。もう一回！</string>
+    <string name="game_clear">ライブ成功！</string>
+    <string name="game_new_record">自己ベスト更新！</string>
+    <string name="game_celebration">ぼ、ぼっちちゃんがノーミスでやりきった！</string>
+    <string name="game_max_combo">最大コンボ</string>
+    <string name="game_error">曲を読み込めませんでした。</string>
+    <string name="settings_game">ゲーム</string>
+    <string name="settings_offset">タイミング調整</string>
+    <string name="settings_offset_hint">タイミング通りに叩いても「LATE」になるなら上げて、「EARLY」なら下げてください。Bluetoothイヤホンは高めの値が必要なことが多いです。</string>
+    <string name="settings_tap_sound">ノーツのタップ音</string>
+    <string name="settings_song_volume">曲の音量</string>
+    <string name="settings_keyboard">キーボードモード</string>
+    <string name="settings_keyboard_hint">Bluetoothまたは USB キーボード（アダプター経由）でプレイ。</string>
+    <string name="settings_keyboard_keys">レーンのキー（左から右）</string>
+    <string name="settings_keyboard_tip">レーンをタップして、使いたいキーを押してください。ゲーム中は Esc で一時停止、Enter で再開。</string>
+    <string name="settings_keyboard_reset">リセット</string>
+    <string name="settings_keyboard_press">レーン%1$dのキーかボタンを押してください</string>
+    <string name="settings_keyboard_press_hint">接続したキーボード（Bluetooth または USB）を使ってください。</string>
+    <string name="settings_pad">コントローラーモード</string>
+    <string name="settings_pad_hint">Bluetooth または USB コントローラーでプレイ：Xbox、PlayStation、ギターヒーローのギターなど。</string>
+    <string name="settings_pad_keys">レーンのボタン（ギターヒーローのフレット風）</string>
+    <string name="settings_pad_tip">初期設定はギターヒーロー風：緑 A、赤 B、黄 Y、青 X、オレンジ LB。Start で一時停止・再開。</string>
+    <string name="settings_pad_press_hint">接続したコントローラーのボタンを押してください。</string>
+    <string name="fret_green">緑</string>
+    <string name="fret_red">赤</string>
+    <string name="fret_yellow">黄</string>
+    <string name="fret_blue">青</string>
+    <string name="fret_orange">オレンジ</string>
+
+    <!-- Music -->
+    <string name="now_playing">再生中</string>
+    <string name="music_next">次の曲</string>
+    <string name="music_muted">BGMミュート中</string>
+    <string name="settings_ui_sounds">タップ時のギター音</string>
+
+    <!-- Player -->
+    <string name="player_now_playing">再生中</string>
+    <string name="player_lyrics">歌詞</string>
+    <string name="player_shuffle">シャッフル</string>
+    <string name="player_previous">前へ</string>
+    <string name="player_next">次へ</string>
+    <string name="player_repeat">リピート</string>
+    <string name="player_play">再生</string>
+    <string name="player_pause">一時停止</string>
+    <string name="lyrics_none">この曲にはまだ歌詞がありません。</string>
+    <string name="lyrics_how">1.「歌詞を検索」をタップするとブラウザが開きます。\n2. 曲の歌詞をコピーします。\n3. 戻って「歌詞を貼り付け」をタップし、保存します。</string>
+    <string name="lyrics_search">歌詞を検索</string>
+    <string name="lyrics_search_synced">同期歌詞を検索</string>
+    <string name="lyrics_paste">歌詞を貼り付け</string>
+    <string name="lyrics_paste_clipboard">貼り付け</string>
+    <string name="lyrics_edit">歌詞を編集</string>
+    <string name="lyrics_save">保存</string>
+    <string name="lyrics_cancel">キャンセル</string>
+    <string name="lyrics_delete">削除</string>
+    <string name="lyrics_editor_title">%1$s の歌詞</string>
+    <string name="lyrics_editor_hint">ブラウザで歌詞をコピーして「貼り付け」をタップ。[00:12.34] のようなタイムスタンプがあれば（「同期」で検索）、曲に合わせて光ります。</string>
+    <string name="lyrics_placeholder">ここに歌詞を貼り付け…</string>
+    <string name="music_mute">BGMをミュート</string>
+    <string name="music_unmute">BGMをオン</string>
+    <string name="settings_music">BGM</string>
+    <string name="settings_music_enabled">バックグラウンドミュージック</string>
+    <string name="settings_music_volume">音量</string>
+    <string name="settings_music_empty">まだ曲がありません。プロジェクトの contenido/musica フォルダにOSTを入れて、アプリを再インストールしてください。</string>
+</resources>

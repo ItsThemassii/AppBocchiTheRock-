@@ -3,7 +3,7 @@
 App para Android hecha con cariño por fans de **Bocchi the Rock!**: un juego de ritmo con las canciones
 de Kessoku Band, fichas de los personajes, un reproductor con letras y mucho estilo "cuaderno con stickers".
 
-**Versión 1.1.0** · Kotlin + Jetpack Compose · Android 8.0 o superior
+**Versión 1.2.0** · Kotlin + Jetpack Compose · Android 8.0 o superior
 
 <p align="center">
   <img src="docs/capturas/portada.png" width="230" alt="Portada">
@@ -28,6 +28,9 @@ de Kessoku Band, fichas de los personajes, un reproductor con letras y mucho est
   - Juicios PERFECT / GREAT / GOOD / BAD / MISS, combo, vida y puntuación de hasta 1 000 000.
   - Cut-ins de Kessoku Band cada 50 de combo, festejo de FULL COMBO / ALL PERFECT y récords por canción.
   - Fondos de concierto animados (uno al azar por canción).
+  - 🎮 **Modo mando**: juega con un mando Bluetooth o USB (Xbox, PlayStation o una guitarra de Guitar Hero),
+    con los botones de Guitar Hero por defecto: verde A, rojo B, amarillo Y, azul X y naranja LB
+    (configurables; Start pausa y continúa).
   - ⌨️ **Modo teclado**: juega con un teclado Bluetooth o USB, con la tecla de cada carril configurable
     (por defecto D F ␣ J K; Esc pausa y Enter continúa).
   - ⭐ Canciones **favoritas** con estrella y filtro, y una tabla de **Puntajes** con los récords de cada
@@ -38,7 +41,7 @@ de Kessoku Band, fichas de los personajes, un reproductor con letras y mucho est
 - 🎧 **Reproductor** con la portada de cada canción, aleatorio/repetir y **letras**: el botón *Buscar*
   abre el navegador, pegas la letra y se guarda. Si trae tiempos (LRC), se ilumina al ritmo.
 - 🎵 **OST de fondo** en los menús y **sonidos de guitarra** con estrellitas al tocar cada botón.
-- 🌙 **Tema claro y oscuro**, y textos en **español e inglés**.
+- 🌙 **Tema claro y oscuro**, y textos en **español, inglés y japonés** (日本語), incluidas las fichas de los personajes.
 
 ---
 

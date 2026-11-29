@@ -40,6 +40,7 @@
     <string name="lang_system">Sistema</string>
     <string name="lang_es" translatable="false">Español</string>
     <string name="lang_en" translatable="false">English</string>
+    <string name="lang_ja" translatable="false">日本語</string>
     <string name="settings_about">Acerca de</string>
     <string name="settings_about_body">App de fans no oficial de Bocchi the Rock!, hecha solo para uso personal. Los personajes, el arte y la música pertenecen a sus respectivos dueños.</string>
     <string name="settings_version">Versión %1$s</string>
@@ -105,8 +106,18 @@
     <string name="settings_keyboard_keys">Teclas de los carriles (de izquierda a derecha)</string>
     <string name="settings_keyboard_tip">Toca un carril y pulsa la tecla que quieras. En la partida, Esc pausa y Enter continúa.</string>
     <string name="settings_keyboard_reset">Restablecer</string>
-    <string name="settings_keyboard_press">Pulsa una tecla para el carril %1$d</string>
+    <string name="settings_keyboard_press">Pulsa una tecla o botón para el carril %1$d</string>
     <string name="settings_keyboard_press_hint">Usa el teclado conectado (Bluetooth o USB).</string>
+    <string name="settings_pad">Modo mando</string>
+    <string name="settings_pad_hint">Juega con un mando Bluetooth o USB: Xbox, PlayStation o una guitarra de Guitar Hero.</string>
+    <string name="settings_pad_keys">Botones de los carriles (como los trastes de Guitar Hero)</string>
+    <string name="settings_pad_tip">Por defecto como Guitar Hero: verde A, rojo B, amarillo Y, azul X, naranja LB. Start pausa y continúa.</string>
+    <string name="settings_pad_press_hint">Pulsa el botón en el mando conectado.</string>
+    <string name="fret_green">Verde</string>
+    <string name="fret_red">Rojo</string>
+    <string name="fret_yellow">Amarillo</string>
+    <string name="fret_blue">Azul</string>
+    <string name="fret_orange">Naranja</string>
 
     <!-- Música -->
     <string name="now_playing">Sonando</string>

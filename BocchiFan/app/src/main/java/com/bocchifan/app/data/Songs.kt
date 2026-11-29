@@ -172,10 +172,64 @@ object GameSettings {
             ?.split(',')?.mapNotNull { it.toIntOrNull() }
             ?.takeIf { it.size == DEFAULT_KEYS.size }
             ?.let { laneKeys.clear(); laneKeys.addAll(it) }
+        _pad.value = prefs.getBoolean("pad", false)
+        prefs.getString("padKeys", null)
+            ?.split(',')?.mapNotNull { it.toIntOrNull() }
+            ?.takeIf { it.size == DEFAULT_PAD.size }
+            ?.let { padKeys.clear(); padKeys.addAll(it) }
     }
 
-    /** Nombre corto y legible de una tecla ("D", "Espacio", "←"…). */
+    // ---------------------------------------------------------------- modo mando
+
+    /**
+     * Botones por defecto del mando, como los trastes de una guitarra de Guitar Hero conectada
+     * como gamepad: verde = A, rojo = B, amarillo = Y, azul = X, naranja = LB.
+     */
+    val DEFAULT_PAD = listOf(
+        android.view.KeyEvent.KEYCODE_BUTTON_A,
+        android.view.KeyEvent.KEYCODE_BUTTON_B,
+        android.view.KeyEvent.KEYCODE_BUTTON_Y,
+        android.view.KeyEvent.KEYCODE_BUTTON_X,
+        android.view.KeyEvent.KEYCODE_BUTTON_L1,
+    )
+
+    private val _pad = mutableStateOf(false)
+
+    /** Jugar con un mando (Bluetooth o USB): Xbox, PlayStation, guitarra de Guitar Hero… */
+    val padMode: State<Boolean> = _pad
+
+    /** Botón del mando (KeyEvent.KEYCODE_BUTTON_*) de cada carril. */
+    val padKeys = mutableStateListOf<Int>().apply { addAll(DEFAULT_PAD) }
+
+    fun setPadMode(on: Boolean) { _pad.value = on; save { putBoolean("pad", on) } }
+
+    fun setPadKey(lane: Int, keyCode: Int) {
+        val other = padKeys.indexOf(keyCode)
+        if (other >= 0 && other != lane) padKeys[other] = padKeys[lane]
+        padKeys[lane] = keyCode
+        save { putString("padKeys", padKeys.joinToString(",")) }
+    }
+
+    fun resetPad() {
+        padKeys.clear()
+        padKeys.addAll(DEFAULT_PAD)
+        save { putString("padKeys", padKeys.joinToString(",")) }
+    }
+
+    /** Nombre corto y legible de una tecla o botón ("D", "␣", "A", "LB", "←"…). */
     fun keyLabel(keyCode: Int): String = when (keyCode) {
+        android.view.KeyEvent.KEYCODE_BUTTON_A -> "A"
+        android.view.KeyEvent.KEYCODE_BUTTON_B -> "B"
+        android.view.KeyEvent.KEYCODE_BUTTON_X -> "X"
+        android.view.KeyEvent.KEYCODE_BUTTON_Y -> "Y"
+        android.view.KeyEvent.KEYCODE_BUTTON_L1 -> "LB"
+        android.view.KeyEvent.KEYCODE_BUTTON_R1 -> "RB"
+        android.view.KeyEvent.KEYCODE_BUTTON_L2 -> "LT"
+        android.view.KeyEvent.KEYCODE_BUTTON_R2 -> "RT"
+        android.view.KeyEvent.KEYCODE_BUTTON_THUMBL -> "L3"
+        android.view.KeyEvent.KEYCODE_BUTTON_THUMBR -> "R3"
+        android.view.KeyEvent.KEYCODE_BUTTON_START -> "Start"
+        android.view.KeyEvent.KEYCODE_BUTTON_SELECT -> "Select"
         in android.view.KeyEvent.KEYCODE_A..android.view.KeyEvent.KEYCODE_Z ->
             ('A' + (keyCode - android.view.KeyEvent.KEYCODE_A)).toString()
         in android.view.KeyEvent.KEYCODE_0..android.view.KeyEvent.KEYCODE_9 ->

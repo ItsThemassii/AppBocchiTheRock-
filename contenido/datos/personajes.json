@@ -1,5 +1,5 @@
 {
-  "_info": "Fichas de personajes. Datos (edad, estatura, cumpleaños, seiyū...) tomados de la Bocchi the Rock! Wiki (Fandom). Los textos están en español (es) e inglés (en). Puedes editar este archivo; luego vuelve a compilar e instalar la app. La imagen de cada personaje va en contenido/imagenes/personajes/<id>.png",
+  "_info": "Fichas de personajes. Datos (edad, estatura, cumpleaños, seiyū...) tomados de la Bocchi the Rock! Wiki (Fandom). Los textos están en español (es), inglés (en) y japonés (ja). Puedes editar este archivo; luego vuelve a compilar e instalar la app. La imagen de cada personaje va en contenido/imagenes/personajes/<id>.png",
   "personajes": [
     {
       "id": "bocchi",
@@ -7,13 +7,13 @@
       "color": "#F4A7C3",
       "nombre": "Hitori Gotoh",
       "nombreJp": "後藤ひとり",
-      "apodo": { "es": "Bocchi-chan · guitarhero", "en": "Bocchi-chan · guitarhero" },
-      "rol": { "es": "Guitarra principal y letrista", "en": "Lead guitar and lyricist" },
-      "edad": { "es": "15 años", "en": "15 years old" },
-      "cumpleanos": { "es": "21 de febrero", "en": "February 21" },
+      "apodo": { "es": "Bocchi-chan · guitarhero", "en": "Bocchi-chan · guitarhero", "ja": "ぼっちちゃん · guitarhero" },
+      "rol": { "es": "Guitarra principal y letrista", "en": "Lead guitar and lyricist", "ja": "リードギター・作詞" },
+      "edad": { "es": "15 años", "en": "15 years old", "ja": "15歳" },
+      "cumpleanos": { "es": "21 de febrero", "en": "February 21", "ja": "2月21日" },
       "estatura": "156 cm",
       "sangre": "B",
-      "escuela": { "es": "Preparatoria Shuka (1.er año)", "en": "Shuka High School (1st year)" },
+      "escuela": { "es": "Preparatoria Shuka (1.er año)", "en": "Shuka High School (1st year)", "ja": "秀華高校（1年生）" },
       "banda": "Kessoku Band",
       "seiyu": "Yoshino Aoyama",
       "bio": {
@@ -24,6 +24,10 @@
         "en": [
           "The protagonist. She is extremely shy and has severe social anxiety: talking to strangers is a struggle, and she spends most of her time at home playing guitar in the dark inside her closet.",
           "She started playing in her first year of middle school, dreaming that a band would make her popular, and practiced six hours a day. Online she uploads covers as \"guitarhero\" and is very talented, but on stage her nerves freeze her. Everything changes when Nijika finds her on a swing and takes her to STARRY to play with Kessoku Band."
+        ],
+        "ja": [
+          "主人公。極度の人見知りで、社交不安がとても強い。知らない人と話すのが苦手で、ほとんどの時間を家の押し入れの中、暗闇でギターを弾いて過ごしている。",
+          "バンドで人気者になることを夢見て中学1年でギターを始め、毎日6時間練習した。ネットでは「guitarhero」として演奏動画を投稿する実力者だが、ステージでは緊張で固まってしまう。ブランコに座っていたところを虹夏に見つけられ、STARRYで結束バンドと演奏することになってから、すべてが変わり始める。"
         ]
       },
       "curiosidades": {
@@ -36,6 +40,11 @@
           "At her first live show she played hidden inside a mango box.",
           "She travels about 2 hours to school so she won't run into anyone she knows.",
           "Her yellow and blue cube hair clips are her trademark."
+        ],
+        "ja": [
+          "初ライブではマンゴーの段ボール箱に隠れて演奏した。",
+          "知り合いに会わないよう、片道約2時間かけて高校に通っている。",
+          "黄色と青のキューブ型ヘアピンがトレードマーク。"
         ]
       }
     },
@@ -45,13 +54,13 @@
       "color": "#FFD34E",
       "nombre": "Nijika Ijichi",
       "nombreJp": "伊地知虹夏",
-      "apodo": { "es": "El arcángel de Shimokitazawa", "en": "Archangel of Shimokitazawa" },
-      "rol": { "es": "Batería y líder", "en": "Drums and leader" },
-      "edad": { "es": "16–18 años", "en": "16–18 years old" },
-      "cumpleanos": { "es": "29 de mayo", "en": "May 29" },
+      "apodo": { "es": "El arcángel de Shimokitazawa", "en": "Archangel of Shimokitazawa", "ja": "下北沢の大天使" },
+      "rol": { "es": "Batería y líder", "en": "Drums and leader", "ja": "ドラム・リーダー" },
+      "edad": { "es": "16–18 años", "en": "16–18 years old", "ja": "16〜18歳" },
+      "cumpleanos": { "es": "29 de mayo", "en": "May 29", "ja": "5月29日" },
       "estatura": "154 cm",
       "sangre": "A",
-      "escuela": { "es": "Preparatoria Shimokitazawa (2.º año)", "en": "Shimokitazawa High School (2nd year)" },
+      "escuela": { "es": "Preparatoria Shimokitazawa (2.º año)", "en": "Shimokitazawa High School (2nd year)", "ja": "下北沢高校（2年生）" },
       "banda": "Kessoku Band",
       "seiyu": "Sayumi Suzushiro",
       "bio": {
@@ -62,6 +71,10 @@
         "en": [
           "Cheerful, kind and always looking out for others. She is the one who holds Kessoku Band together, who found Bocchi, and who helps her, together with Kita, slowly overcome her anxiety.",
           "She grew up around bands thanks to her older sister Seika, who runs the STARRY live house, where Nijika works out of gratitude. She also designs the band's logo and CD covers and edits their concert videos."
+        ],
+        "ja": [
+          "明るく優しく、いつも周りを気にかけている。結束バンドをまとめる存在で、ぼっちを見つけた張本人。喜多と一緒に、ぼっちが少しずつ不安を乗り越えられるよう支えている。",
+          "ライブハウスSTARRYを経営する姉・星歌の影響でバンドに囲まれて育ち、感謝の気持ちからSTARRYで働いている。バンドのロゴやジャケットのデザイン、ライブ動画の編集も担当。"
         ]
       },
       "curiosidades": {
@@ -74,6 +87,11 @@
           "She was a fan of \"guitarhero\" and found out it was actually Bocchi.",
           "She is Ryo's best friend and the one who keeps her in check.",
           "As a kid she used to annoy Seika by turning up her amp."
+        ],
+        "ja": [
+          "「guitarhero」のファンで、その正体がぼっちだと知った。",
+          "リョウの親友で、彼女の暴走を止める役。",
+          "小さい頃、星歌のアンプの音量を上げてよく困らせていた。"
         ]
       }
     },
@@ -83,13 +101,13 @@
       "color": "#4A78D6",
       "nombre": "Ryo Yamada",
       "nombreJp": "山田リョウ",
-      "apodo": { "es": "worldwideyamada", "en": "worldwideyamada" },
-      "rol": { "es": "Bajo, coros y compositora", "en": "Bass, backing vocals and composer" },
-      "edad": { "es": "16–17 años", "en": "16–17 years old" },
-      "cumpleanos": { "es": "18 de septiembre", "en": "September 18" },
+      "apodo": { "es": "worldwideyamada", "en": "worldwideyamada", "ja": "worldwideyamada" },
+      "rol": { "es": "Bajo, coros y compositora", "en": "Bass, backing vocals and composer", "ja": "ベース・コーラス・作曲" },
+      "edad": { "es": "16–17 años", "en": "16–17 years old", "ja": "16〜17歳" },
+      "cumpleanos": { "es": "18 de septiembre", "en": "September 18", "ja": "9月18日" },
       "estatura": "163 cm",
       "sangre": "AB",
-      "escuela": { "es": "Preparatoria Shimokitazawa (2.º año)", "en": "Shimokitazawa High School (2nd year)" },
+      "escuela": { "es": "Preparatoria Shimokitazawa (2.º año)", "en": "Shimokitazawa High School (2nd year)", "ja": "下北沢高校（2年生）" },
       "banda": "Kessoku Band",
       "seiyu": "Saku Mizuno",
       "bio": {
@@ -100,6 +118,10 @@
         "en": [
           "Quiet, expressionless, with a mysterious air that fascinates many girls. Behind that serious face is an eccentric prankster who doesn't mind being called weird.",
           "Her family is wealthy, but she is always broke because she spends everything on instruments; sometimes she even eats weeds to fight hunger. She composes Kessoku Band's music and encourages Bocchi to write honest lyrics."
+        ],
+        "ja": [
+          "無口で無表情、多くの女の子を惹きつけるミステリアスな雰囲気の持ち主。でもそのクールな顔の裏には、変人と呼ばれても気にしない、いたずら好きな一面がある。",
+          "実家はお金持ちなのに、楽器にお金を使い果たしていつも金欠。空腹をしのぐために雑草を食べることも。結束バンドの作曲を担当し、ぼっちに素直な歌詞を書くよう促す。"
         ]
       },
       "curiosidades": {
@@ -112,6 +134,11 @@
           "She used to play in another band, The Hamukitasu.",
           "She got into rock so her overprotective parents would think she had gone astray.",
           "She is a big fan of SICK HACK, Kikuri's band."
+        ],
+        "ja": [
+          "以前は別のバンド「ハムきたす」で活動していた。",
+          "過保護な両親に「不良になった」と思わせるためにロックを始めた。",
+          "きくりのバンド、SICK HACKの大ファン。"
         ]
       }
     },
@@ -121,13 +148,13 @@
       "color": "#E5483F",
       "nombre": "Ikuyo Kita",
       "nombreJp": "喜多郁代",
-      "apodo": { "es": "Kita-chan · la guitarrista que huyó", "en": "Kita-chan · the runaway guitarist" },
-      "rol": { "es": "Voz y guitarra rítmica", "en": "Vocals and rhythm guitar" },
-      "edad": { "es": "15–16 años", "en": "15–16 years old" },
-      "cumpleanos": { "es": "21 de abril", "en": "April 21" },
+      "apodo": { "es": "Kita-chan · la guitarrista que huyó", "en": "Kita-chan · the runaway guitarist", "ja": "喜多ちゃん · 逃げたギタリスト" },
+      "rol": { "es": "Voz y guitarra rítmica", "en": "Vocals and rhythm guitar", "ja": "ボーカル・リズムギター" },
+      "edad": { "es": "15–16 años", "en": "15–16 years old", "ja": "15〜16歳" },
+      "cumpleanos": { "es": "21 de abril", "en": "April 21", "ja": "4月21日" },
       "estatura": "158 cm",
       "sangre": "A",
-      "escuela": { "es": "Preparatoria Shuka (1.er año)", "en": "Shuka High School (1st year)" },
+      "escuela": { "es": "Preparatoria Shuka (1.er año)", "en": "Shuka High School (1st year)", "ja": "秀華高校（1年生）" },
       "banda": "Kessoku Band",
       "seiyu": "Ikumi Hasegawa",
       "bio": {
@@ -138,6 +165,10 @@
         "en": [
           "Bright, sociable and popular: she talks to anyone with a smile and posts photos on Isosta nonstop. Even so, she feels ordinary compared to Ryo, whom she has admired since seeing her play on the street.",
           "She joined Kessoku Band as a guitarist but ran away before the first show because she couldn't actually play. Bocchi convinces her to come back, teaches her guitar, and Kita becomes the band's vocalist."
+        ],
+        "ja": [
+          "明るく社交的な人気者。誰とでも笑顔で話し、イソスタに写真を投稿しまくる。それでも、路上演奏を見て以来憧れているリョウと比べて、自分は平凡だと感じている。",
+          "ギタリストとして結束バンドに加入したが、実はギターが弾けず、初ライブ前に逃げ出してしまった。ぼっちに説得されて戻り、ギターを教わり、やがてバンドのボーカルになる。"
         ]
       },
       "curiosidades": {
@@ -150,6 +181,11 @@
           "She hates her first name and prefers her surname: \"Kita\" and \"Ikuyo\" sound like \"here I am!\" and \"let's go!\".",
           "She first called Bocchi \"Gotoh-san\" and later switched to \"Hitori-chan\".",
           "She is far more perceptive about others than she seems."
+        ],
+        "ja": [
+          "下の名前が嫌いで、名字で呼ばれたがる。「喜多郁代」は「キターイクヨ！」と聞こえるから。",
+          "最初はぼっちを「後藤さん」と呼び、のちに「ひとりちゃん」と呼ぶようになった。",
+          "見た目以上に、人のことをよく見ている。"
         ]
       }
     },
@@ -159,10 +195,10 @@
       "color": "#F2B544",
       "nombre": "Seika Ijichi",
       "nombreJp": "伊地知星歌",
-      "apodo": { "es": "La onee-chan de Nijika", "en": "Nijika's big sister" },
-      "rol": { "es": "Encargada de la sala STARRY", "en": "Manager of the STARRY live house" },
-      "edad": { "es": "29–30 años", "en": "29–30 years old" },
-      "cumpleanos": { "es": "24 de diciembre", "en": "December 24" },
+      "apodo": { "es": "La onee-chan de Nijika", "en": "Nijika's big sister", "ja": "虹夏のお姉ちゃん" },
+      "rol": { "es": "Encargada de la sala STARRY", "en": "Manager of the STARRY live house", "ja": "ライブハウスSTARRYの店長" },
+      "edad": { "es": "29–30 años", "en": "29–30 years old", "ja": "29〜30歳" },
+      "cumpleanos": { "es": "24 de diciembre", "en": "December 24", "ja": "12月24日" },
       "estatura": "166 cm",
       "sangre": "AB",
       "banda": "STARRY",
@@ -175,6 +211,10 @@
         "en": [
           "Nijika's older sister and the boss of STARRY. She seems serious, strict and somewhat harsh with the band, but deep down she cares about Kessoku Band more than anyone.",
           "She was the guitarist of a band that caught the interest of record labels. She will never admit it, but everything suggests she opened STARRY for her sister."
+        ],
+        "ja": [
+          "虹夏の姉で、STARRYの店長。真面目で厳しく、バンドにも少しきつく見えるが、本当は誰よりも結束バンドのことを気にかけている。",
+          "かつてはレーベルから注目されるほどのバンドでギターを弾いていた。本人は絶対に認めないが、STARRYを開いたのは妹のためだったらしい。"
         ]
       },
       "curiosidades": {
@@ -187,6 +227,11 @@
           "She noticed Bocchi's talent as a guitarist very early.",
           "She sleeps with stuffed animals despite her age.",
           "Kikuri was her kōhai (junior) in college."
+        ],
+        "ja": [
+          "ぼっちのギターの才能に早くから気づいていた。",
+          "大人なのにぬいぐるみと一緒に寝ている。",
+          "きくりは大学時代の後輩。"
         ]
       }
     },
@@ -196,10 +241,10 @@
       "color": "#8E8AA8",
       "nombre": "PA-san",
       "nombreJp": "PAさん",
-      "apodo": { "es": "Alto Otogi (su VTuber)", "en": "Alto Otogi (her VTuber)" },
-      "rol": { "es": "Técnica de sonido de STARRY", "en": "STARRY's sound engineer" },
-      "edad": { "es": "24 años", "en": "24 years old" },
-      "cumpleanos": { "es": "11 de noviembre", "en": "November 11" },
+      "apodo": { "es": "Alto Otogi (su VTuber)", "en": "Alto Otogi (her VTuber)", "ja": "音戯アルト（VTuber）" },
+      "rol": { "es": "Técnica de sonido de STARRY", "en": "STARRY's sound engineer", "ja": "STARRYのPA（音響）" },
+      "edad": { "es": "24 años", "en": "24 years old", "ja": "24歳" },
+      "cumpleanos": { "es": "11 de noviembre", "en": "November 11", "ja": "11月11日" },
       "estatura": "162 cm",
       "banda": "STARRY",
       "seiyu": "Kotori Koiwai",
@@ -211,6 +256,10 @@
         "en": [
           "STARRY's PA (sound) engineer. Her goth style and piercings scared Bocchi at first, but she is very kind, easygoing and friendly.",
           "She dropped out of high school because she could never wake up early, which is why she works at night. Secretly she is the VTuber Alto Otogi and uploads gaming videos."
+        ],
+        "ja": [
+          "STARRYの音響（PA）担当。ゴシックな服装とピアスで最初はぼっちを怖がらせたが、とても優しくて穏やかで親しみやすい。",
+          "朝起きられなくて高校を中退したため、夜に働いている。実はVTuber「音戯アルト」としてゲーム動画を投稿している。"
         ]
       },
       "curiosidades": {
@@ -223,6 +272,11 @@
           "Her real name is never revealed and she dislikes talking about it.",
           "Eliza from SICK HACK is a fan of Alto Otogi without knowing who she really is.",
           "Her voice actress also voices Jimihen, the Gotoh family's dog."
+        ],
+        "ja": [
+          "本名は明かされておらず、本人も話したがらない。",
+          "SICK HACKのイライザは、正体を知らずに音戯アルトのファンになっている。",
+          "声優は後藤家の犬・ジミヘンの声も担当している。"
         ]
       }
     },
@@ -232,9 +286,9 @@
       "color": "#B56FA8",
       "nombre": "Kikuri Hiroi",
       "nombreJp": "廣井きくり",
-      "rol": { "es": "Bajo y voz de SICK HACK", "en": "Bass and vocals of SICK HACK" },
-      "edad": { "es": "25 años", "en": "25 years old" },
-      "cumpleanos": { "es": "28 de septiembre", "en": "September 28" },
+      "rol": { "es": "Bajo y voz de SICK HACK", "en": "Bass and vocals of SICK HACK", "ja": "SICK HACKのベース・ボーカル" },
+      "edad": { "es": "25 años", "en": "25 years old", "ja": "25歳" },
+      "cumpleanos": { "es": "28 de septiembre", "en": "September 28", "ja": "9月28日" },
       "estatura": "158 cm",
       "banda": "SICK HACK",
       "seiyu": "Sayaka Senbongi",
@@ -246,6 +300,10 @@
         "en": [
           "Bassist and singer of SICK HACK, almost always drunk. Damage at her shows piles up fines and she is always broke, even though she is a brilliant musician.",
           "She met Bocchi outside the station while Bocchi was trying to sell tickets, and got her to play with her on the street: that's how she discovered her talent. She stars in her own spin-off manga."
+        ],
+        "ja": [
+          "SICK HACKのベース兼ボーカルで、ほぼいつも酔っぱらっている。ライブでの破損で罰金がかさみ、いつも金欠だが、ミュージシャンとしては天才的。",
+          "チケットを売ろうとしていたぼっちと駅前で出会い、一緒に路上ライブをさせたことで彼女の才能を見抜いた。自身が主人公のスピンオフ漫画もある。"
         ]
       },
       "curiosidades": {
@@ -258,6 +316,11 @@
           "Until high school she was shy and gloomy, a lot like Bocchi.",
           "She was Seika's kōhai in college.",
           "She borrowed money from Bocchi to get home."
+        ],
+        "ja": [
+          "高校までは内気で暗く、ぼっちにそっくりだった。",
+          "大学では星歌の後輩だった。",
+          "帰りの電車賃をぼっちに借りた。"
         ]
       }
     },
@@ -267,9 +330,9 @@
       "color": "#5B5F8A",
       "nombre": "Shima Iwashita",
       "nombreJp": "岩下志麻",
-      "rol": { "es": "Batería de SICK HACK", "en": "Drums of SICK HACK" },
-      "edad": { "es": "25 años", "en": "25 years old" },
-      "cumpleanos": { "es": "15 de mayo", "en": "May 15" },
+      "rol": { "es": "Batería de SICK HACK", "en": "Drums of SICK HACK", "ja": "SICK HACKのドラム" },
+      "edad": { "es": "25 años", "en": "25 years old", "ja": "25歳" },
+      "cumpleanos": { "es": "15 de mayo", "en": "May 15", "ja": "5月15日" },
       "estatura": "163 cm",
       "banda": "SICK HACK",
       "seiyu": "Maki Kawase",
@@ -281,6 +344,10 @@
         "en": [
           "SICK HACK's drummer. With her short hair and varsity jacket she can look like a boy at first glance, but she is very polite and kind to everyone.",
           "The only exception is Kikuri, whom she constantly scolds for her messy lifestyle. They founded the band together in college."
+        ],
+        "ja": [
+          "SICK HACKのドラマー。短髪にスタジャン姿で一見男の子に見えるが、誰に対してもとても礼儀正しく親切。",
+          "唯一の例外はきくりで、だらしない生活をいつも叱っている。大学時代に二人でバンドを結成した。"
         ]
       },
       "curiosidades": {
@@ -293,6 +360,11 @@
           "She apologized to Kessoku Band for Kikuri's antics.",
           "According to Bocchi, her irregular beats drive anyone crazy.",
           "In high school she was very helpful and everyone's favorite."
+        ],
+        "ja": [
+          "きくりの悪ふざけについて、結束バンドに謝った。",
+          "ぼっちいわく、彼女の変拍子は誰でも混乱させる。",
+          "高校時代は面倒見がよく、みんなに好かれていた。"
         ]
       }
     },
@@ -302,9 +374,9 @@
       "color": "#E8C547",
       "nombre": "Eliza Shimizu",
       "nombreJp": "清水エライザ",
-      "rol": { "es": "Guitarra de SICK HACK", "en": "Guitar of SICK HACK" },
-      "edad": { "es": "21 años", "en": "21 years old" },
-      "cumpleanos": { "es": "1 de enero", "en": "January 1" },
+      "rol": { "es": "Guitarra de SICK HACK", "en": "Guitar of SICK HACK", "ja": "SICK HACKのギター" },
+      "edad": { "es": "21 años", "en": "21 years old", "ja": "21歳" },
+      "cumpleanos": { "es": "1 de enero", "en": "January 1", "ja": "1月1日" },
       "estatura": "167 cm",
       "banda": "SICK HACK",
       "seiyu": "Sally Amaki",
@@ -316,6 +388,10 @@
         "en": [
           "SICK HACK's guitarist. She comes from England and moved to Japan to attend Comiket and play in an anime song cover band.",
           "She is cheerful, friendly and a proud otaku: she knows tons about anime and spends all her money at Comima. She also draws doujinshi."
+        ],
+        "ja": [
+          "SICK HACKのギタリスト。イギリス出身で、コミケに行ったりアニソンのコピーバンドをやったりするために日本へ移住した。",
+          "明るく人懐っこい、誇り高きオタク。アニメにとても詳しく、お金はすべてコミマで使ってしまう。同人誌も描いている。"
         ]
       },
       "curiosidades": {
@@ -328,6 +404,11 @@
           "She watches Alto Otogi's streams while drawing.",
           "She has a little sister named Charlotte.",
           "She met Kessoku Band at Shinjuku FOLT."
+        ],
+        "ja": [
+          "絵を描きながら音戯アルトの配信を見ている。",
+          "シャーロットという妹がいる。",
+          "新宿FOLTで結束バンドと出会った。"
         ]
       }
     },
@@ -337,8 +418,8 @@
       "color": "#C9605A",
       "nombre": "Yoyoko Ohtsuki",
       "nombreJp": "大槻ヨヨコ",
-      "rol": { "es": "Voz, guitarra y líder de SIDEROS", "en": "Vocals, guitar and leader of SIDEROS" },
-      "cumpleanos": { "es": "2 de junio", "en": "June 2" },
+      "rol": { "es": "Voz, guitarra y líder de SIDEROS", "en": "Vocals, guitar and leader of SIDEROS", "ja": "SIDEROSのボーカル・ギター・リーダー" },
+      "cumpleanos": { "es": "2 de junio", "en": "June 2", "ja": "6月2日" },
       "banda": "SIDEROS",
       "bio": {
         "es": [
@@ -348,6 +429,10 @@
         "en": [
           "The leader of SIDEROS. She sees Kessoku Band as her rival band, and Bocchi as her personal rival. She adores Kikuri, whom she calls \"nee-san\".",
           "Although she is already famous, deep down she is very insecure, struggles to communicate and always compares herself to others. Still, she is considerate and gives Kessoku Band tips to improve."
+        ],
+        "ja": [
+          "SIDEROSのリーダー。結束バンドをライバルバンド、ぼっちを個人的なライバルと見なしている。きくりを「姐さん」と呼んで慕っている。",
+          "すでに有名だが、本当はとても自信がなく、コミュニケーションが苦手で、いつも人と自分を比べてしまう。それでも気配りができ、結束バンドに上達のためのアドバイスをする。"
         ]
       },
       "curiosidades": {
@@ -360,6 +445,11 @@
           "She goes to karaoke alone, afraid of being judged.",
           "She measures popularity in venue capacity: to her, Kita's 15,000 followers equal a Budokan.",
           "She stays in bed for days when her videos get no views."
+        ],
+        "ja": [
+          "人に評価されるのが怖くて、一人カラオケに行く。",
+          "人気をライブ会場のキャパで測る。彼女にとって喜多のフォロワー1万5千人は武道館に相当する。",
+          "動画の再生数が伸びないと、何日も布団にこもる。"
         ]
       }
     },
@@ -369,9 +459,9 @@
       "color": "#F7BFD3",
       "nombre": "Futari Gotoh",
       "nombreJp": "後藤ふたり",
-      "rol": { "es": "Hermana pequeña de Bocchi", "en": "Bocchi's little sister" },
-      "edad": { "es": "5 años", "en": "5 years old" },
-      "cumpleanos": { "es": "7 de julio", "en": "July 7" },
+      "rol": { "es": "Hermana pequeña de Bocchi", "en": "Bocchi's little sister", "ja": "ぼっちの妹" },
+      "edad": { "es": "5 años", "en": "5 years old", "ja": "5歳" },
+      "cumpleanos": { "es": "7 de julio", "en": "July 7", "ja": "7月7日" },
       "seiyu": "Misaki Watada",
       "bio": {
         "es": [
@@ -381,6 +471,10 @@
         "en": [
           "Bocchi's little sister and her complete opposite. She is precocious, not shy at all and meets new people without fear.",
           "With her brutal, innocent honesty she often says hurtful things, especially to her big sister, like reminding her she has no friends."
+        ],
+        "ja": [
+          "ぼっちの妹で、姉とは正反対。ませていて、まったく人見知りせず、初対面の人とも平気で仲良くなる。",
+          "無邪気で容赦のない正直さで、特に姉を傷つけることをよく言う。「友達いないよね」と指摘するなど。"
         ]
       },
       "curiosidades": {
@@ -393,6 +487,11 @@
           "Her name means \"two people\"; her sister's name, Hitori, means \"one person\".",
           "She is almost always playing with Jimihen, the family dog.",
           "Her comments make Bocchi short-circuit."
+        ],
+        "ja": [
+          "名前の「ふたり」は「二人」、姉の「ひとり」は「一人」という意味。",
+          "ほとんどいつも家の犬・ジミヘンと遊んでいる。",
+          "彼女の一言でぼっちがショートする。"
         ]
       }
     },
@@ -402,7 +501,7 @@
       "color": "#D9A066",
       "nombre": "Jimihen",
       "nombreJp": "ジミヘン",
-      "rol": { "es": "El perro de los Gotoh", "en": "The Gotoh family's dog" },
+      "rol": { "es": "El perro de los Gotoh", "en": "The Gotoh family's dog", "ja": "後藤家の犬" },
       "seiyu": "Kotori Koiwai",
       "bio": {
         "es": [
@@ -412,6 +511,10 @@
         "en": [
           "The Gotoh family dog, a light brown and white Shiba Inu whose tail curls depending on its mood.",
           "It is very affectionate and well-mannered, gets along even with strangers and is almost always with Futari."
+        ],
+        "ja": [
+          "後藤家の飼い犬。薄茶色と白の柴犬で、気分によってしっぽの巻き方が変わる。",
+          "とても人懐っこくお行儀がよく、知らない人とも仲良くでき、たいていふたりと一緒にいる。"
         ]
       },
       "curiosidades": {
@@ -422,6 +525,10 @@
         "en": [
           "Its name comes from Jimi Hendrix, the legendary guitarist.",
           "It is voiced by the same actress as PA-san."
+        ],
+        "ja": [
+          "名前は伝説のギタリスト、ジミ・ヘンドリックスにちなんでいる。",
+          "声優はPAさんと同じ。"
         ]
       }
     }

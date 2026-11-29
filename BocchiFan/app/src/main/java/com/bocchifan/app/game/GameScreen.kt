@@ -239,20 +239,24 @@ fun GameScreen(songPath: String, difficulty: Difficulty, onExit: () -> Unit) {
     // Fondo: una escena de contenido/imagenes/escenario al azar (distinta de la partida anterior).
     val backdrop = remember { BackdropScenes.pick(context) }
 
-    // Modo teclado (Bluetooth o USB): cada tecla toca su carril; Esc pausa y Enter continúa.
+    // Modo teclado y modo mando (Bluetooth o USB): cada tecla o botón toca su carril.
+    // Teclado: Esc pausa y Enter continúa. Mando: Start pausa y continúa.
     val keyboard = GameSettings.keyboardMode.value
+    val pad = GameSettings.padMode.value
     val keys = GameSettings.laneKeys.toList()
+    val padKeys = GameSettings.padKeys.toList()
     val focus = remember { androidx.compose.ui.focus.FocusRequester() }
-    LaunchedEffect(phase, keyboard) {
-        if (keyboard && phase == Phase.Playing) runCatching { focus.requestFocus() }
+    LaunchedEffect(phase, keyboard, pad) {
+        if ((keyboard || pad) && phase == Phase.Playing) runCatching { focus.requestFocus() }
     }
     val keyHandler: (androidx.compose.ui.input.key.KeyEvent) -> Boolean = handler@{ e ->
-        if (!keyboard) return@handler false
+        if (!keyboard && !pad) return@handler false
         val native = e.nativeKeyEvent
         val code = native.keyCode
         val down = e.type == androidx.compose.ui.input.key.KeyEventType.KeyDown
         when {
-            code == android.view.KeyEvent.KEYCODE_ESCAPE || code == android.view.KeyEvent.KEYCODE_P -> {
+            (keyboard && (code == android.view.KeyEvent.KEYCODE_ESCAPE || code == android.view.KeyEvent.KEYCODE_P)) ||
+                (pad && code == android.view.KeyEvent.KEYCODE_BUTTON_START) -> {
                 if (down && native.repeatCount == 0) {
                     when (phase) {
                         Phase.Playing -> { session?.clock?.pause(); phase = Phase.Paused }
@@ -262,14 +266,21 @@ fun GameScreen(songPath: String, difficulty: Difficulty, onExit: () -> Unit) {
                 }
                 true
             }
-            code == android.view.KeyEvent.KEYCODE_ENTER && phase == Phase.Paused -> {
+            keyboard && code == android.view.KeyEvent.KEYCODE_ENTER && phase == Phase.Paused -> {
                 if (down) { session?.clock?.resume(); phase = Phase.Playing }
                 true
             }
             else -> {
-                val lane = keys.indexOf(code)
+                val lane = when {
+                    pad && code in padKeys -> padKeys.indexOf(code)
+                    keyboard && code in keys -> keys.indexOf(code)
+                    else -> -1
+                }
                 val s = session
-                if (lane < 0 || s == null || phase != Phase.Playing) return@handler lane >= 0
+                // Con el mando, los botones y la cruceta que no son de carril se "tragan" para que
+                // no muevan el foco fuera del juego.
+                val padNoise = pad && (android.view.KeyEvent.isGamepadButton(code) || code in android.view.KeyEvent.KEYCODE_DPAD_UP..android.view.KeyEvent.KEYCODE_DPAD_CENTER)
+                if (lane < 0 || s == null || phase != Phase.Playing) return@handler lane >= 0 || padNoise
                 if (down) {
                     if (native.repeatCount == 0) s.press(lane, s.clock.tick() - offset)
                 } else {
@@ -301,7 +312,12 @@ fun GameScreen(songPath: String, difficulty: Difficulty, onExit: () -> Unit) {
                 nowMs = { time.intValue },
                 approachMs = approach,
                 overBackdrop = backdrop != null,
-                keyLabels = if (keyboard) keys.map(GameSettings::keyLabel) else null,
+                keyLabels = when {
+                    keyboard && pad -> keys.indices.map { "${GameSettings.keyLabel(keys[it])} · ${GameSettings.keyLabel(padKeys[it])}" }
+                    pad -> padKeys.map(GameSettings::keyLabel)
+                    keyboard -> keys.map(GameSettings::keyLabel)
+                    else -> null
+                },
                 modifier = Modifier
                     .fillMaxSize()
                     .pointerInput(s) {
@@ -1046,13 +1062,6 @@ fun BoxScope.ResultsOverlay(
                             }
                         }
                     }
-                    Spacer(Modifier.height(8.dp))
-                    Text(
-                        "Bocchi Fan · " + stringResource(R.string.credit_made_with) + " ♥ " + stringResource(R.string.credit_by) + " Massi",
-                        color = InkSoft,
-                        fontSize = 10.sp,
-                        fontStyle = FontStyle.Italic,
-                    )
                 }
             }
             // Botones (fuera de la imagen que se comparte).
