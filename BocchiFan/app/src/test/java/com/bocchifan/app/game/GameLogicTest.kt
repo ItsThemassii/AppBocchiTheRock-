@@ -77,6 +77,32 @@ class GameLogicTest {
     }
 
     @Test
+    fun comboHasNoLimit() {
+        val notes = (1..1500).map { Note(it * 300, it % LANES) }
+        val e = GameEngine(Chart(notes, 460_000))
+        val hud = HudState()
+        notes.forEachIndexed { i, n ->
+            // Alterna PERFECT, GREAT y GOOD: ninguno corta el combo.
+            e.press(n.lane, n.timeMs + listOf(0, 80, 120)[i % 3])
+            e.update(n.timeMs + 125)
+            hud.update(e, n.timeMs + 125, 460_000)
+            assertEquals(i + 1, hud.combo)
+        }
+        assertEquals(1500, e.result().maxCombo)
+        assertTrue(e.result().fullCombo)
+        assertTrue(!e.result().allPerfect)
+    }
+
+    @Test
+    fun badBreaksCombo() {
+        val e = GameEngine(Chart(listOf(Note(1000, 0), Note(2000, 1)), 3000))
+        e.press(0, 1000)
+        e.press(1, 2160)
+        assertEquals(0, e.combo)
+        assertTrue(!e.result().fullCombo)
+    }
+
+    @Test
     fun holdReleasedEarlyIsMiss() {
         val e = GameEngine(Chart(listOf(Note(1000, 0, endMs = 2000)), 3000))
         e.press(0, 1000)

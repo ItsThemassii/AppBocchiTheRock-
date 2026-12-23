@@ -30,7 +30,9 @@ class SongClock(private val player: MediaPlayer, leadInMs: Int) {
                 musicStarted = true
             } else if (musicStarted && player.isPlaying) {
                 val error = player.currentPosition - estimate
-                if (abs(error) > 120) estimate = player.currentPosition.toDouble() else estimate += error * 0.06
+                // Un salto brusco marcaría MISS en notas que no dio tiempo a tocar, así que se corrige
+                // poco a poco; solo se recoloca de golpe si el desfase es enorme.
+                if (abs(error) > 1000) estimate += error else estimate += (error * 0.06).coerceIn(-8.0, 8.0)
             }
         }
         return estimate.toInt()
@@ -110,6 +112,11 @@ class GameSession(
     fun release(lane: Int, nowMs: Int) {
         pressed[lane] = (pressed[lane] - 1).coerceAtLeast(0)
         if (pressed[lane] == 0) engine.release(lane, nowMs)
+    }
+
+    /** Se levantó el dedo con el juego en pausa: apaga el carril sin juzgar la nota larga. */
+    fun releaseWhilePaused(lane: Int) {
+        pressed[lane] = (pressed[lane] - 1).coerceAtLeast(0)
     }
 
     /** Pasa los eventos nuevos del motor a la lista de destellos (máximo 24). */

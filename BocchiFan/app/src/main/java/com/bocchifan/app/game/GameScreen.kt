@@ -280,6 +280,7 @@ fun GameScreen(songPath: String, difficulty: Difficulty, onExit: () -> Unit) {
                 // Con el mando, los botones y la cruceta que no son de carril se "tragan" para que
                 // no muevan el foco fuera del juego.
                 val padNoise = pad && (android.view.KeyEvent.isGamepadButton(code) || code in android.view.KeyEvent.KEYCODE_DPAD_UP..android.view.KeyEvent.KEYCODE_DPAD_CENTER)
+                if (lane >= 0 && !down && phase == Phase.Paused) s?.releaseWhilePaused(lane)
                 if (lane < 0 || s == null || phase != Phase.Playing) return@handler lane >= 0 || padNoise
                 if (down) {
                     if (native.repeatCount == 0) s.press(lane, s.clock.tick() - offset)
@@ -327,7 +328,10 @@ fun GameScreen(songPath: String, difficulty: Difficulty, onExit: () -> Unit) {
                                 val event = awaitPointerEvent()
                                 val g = FieldGeometry(size.width.toFloat(), size.height.toFloat())
                                 event.changes.forEach { c ->
-                                    if (phase != Phase.Playing) return@forEach
+                                    if (phase != Phase.Playing) {
+                                        if (c.changedToUpIgnoreConsumed()) lanes.remove(c.id)?.let(s::releaseWhilePaused)
+                                        return@forEach
+                                    }
                                     if (c.changedToDownIgnoreConsumed()) {
                                         val lane = g.laneAt(c.position.x)
                                         lanes[c.id] = lane
@@ -471,10 +475,10 @@ class HudState {
 
     /** Cut-in de una integrante de la banda al llegar a un combo redondo. */
     var cutIn by mutableStateOf<CutIn?>(null)
-    private var lastCutInCombo = 0
+    private var lastCutInStep = 0
 
     fun reset() {
-        score = 0; combo = 0; life = 100f; progress = 0f; lastJudgment = null; cutIn = null; lastCutInCombo = 0
+        score = 0; combo = 0; life = 100f; progress = 0f; lastJudgment = null; cutIn = null; lastCutInStep = 0
     }
 
     fun update(engine: GameEngine, nowMs: Int, durationMs: Int) {
@@ -483,11 +487,14 @@ class HudState {
         if (life != engine.life) life = engine.life
         val p = (nowMs.toFloat() / durationMs.coerceAtLeast(1)).coerceIn(0f, 1f)
         if ((p * 200).toInt() != (progress * 200).toInt()) progress = p
-        engine.events.lastOrNull()?.let { lastJudgment = it }
+        // Si pasan varias cosas en el mismo cuadro se enseña la peor: así se ve por qué se cortó el combo.
+        engine.events.maxByOrNull { it.judgment.ordinal }?.let { lastJudgment = it }
         // Cada 50 de combo entra una integrante distinta de Kessoku Band.
-        if (combo >= 50 && combo % 50 == 0 && combo != lastCutInCombo) {
-            lastCutInCombo = combo
-            cutIn = CutIn(CUT_IN_MEMBERS[(combo / 50 - 1) % CUT_IN_MEMBERS.size], combo, nowMs)
+        val step = combo / 50
+        if (step < lastCutInStep) lastCutInStep = step // se cortó el combo: vuelven a salir desde el 50
+        if (step > lastCutInStep) {
+            lastCutInStep = step
+            cutIn = CutIn(CUT_IN_MEMBERS[(step - 1) % CUT_IN_MEMBERS.size], step * 50, nowMs)
         }
     }
 }

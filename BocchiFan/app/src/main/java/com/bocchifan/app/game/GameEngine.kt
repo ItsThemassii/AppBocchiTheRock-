@@ -7,7 +7,7 @@ import kotlin.math.roundToInt
 enum class Judgment(val label: String, val weight: Float, val life: Float, val color: Color, val breaksCombo: Boolean) {
     Perfect("PERFECT", 1f, 0.6f, Color(0xFFFF8FC0), false),
     Great("GREAT", 0.75f, 0.3f, Color(0xFFFFD34E), false),
-    Good("GOOD", 0.4f, 0f, Color(0xFF6FD3FF), true),
+    Good("GOOD", 0.4f, 0f, Color(0xFF6FD3FF), false),
     Bad("BAD", 0.1f, -4f, Color(0xFFB0A8C8), true),
     Miss("MISS", 0f, -8f, Color(0xFFE5483F), true),
 }
@@ -50,8 +50,8 @@ data class GameResult(
     val counts: Map<Judgment, Int>,
     val failed: Boolean,
 ) {
-    val fullCombo: Boolean get() = !failed && (counts[Judgment.Good] ?: 0) + (counts[Judgment.Bad] ?: 0) + (counts[Judgment.Miss] ?: 0) == 0
-    val allPerfect: Boolean get() = fullCombo && (counts[Judgment.Great] ?: 0) == 0
+    val fullCombo: Boolean get() = !failed && (counts[Judgment.Bad] ?: 0) + (counts[Judgment.Miss] ?: 0) == 0
+    val allPerfect: Boolean get() = fullCombo && (counts[Judgment.Great] ?: 0) + (counts[Judgment.Good] ?: 0) == 0
 }
 
 /**

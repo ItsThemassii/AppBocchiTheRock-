@@ -227,9 +227,9 @@ No dibuja nada: solo recibe "toqué el carril 2 en el ms 15 230" y decide:
 |---|---|---|
 | PERFECT | ±45 ms | 100 % |
 | GREAT | ±90 ms | 75 % |
-| GOOD | ±130 ms | 40 % (rompe el combo) |
-| BAD | ±170 ms | 10 % |
-| MISS | no tocada | 0 |
+| GOOD | ±130 ms | 40 % (mantiene el combo) |
+| BAD | ±170 ms | 10 % (rompe el combo) |
+| MISS | no tocada | 0 (rompe el combo) |
 
 También lleva el combo, la vida (si llega a 0: "Live fallido") y la puntuación (máximo 1 000 000).
 Al estar separado del dibujo, se puede **probar automáticamente** (`GameLogicTest`).
@@ -328,8 +328,8 @@ El proyecto se planificó primero y luego se construyó en **4 fases**:
    festejo de FULL COMBO.
 
 Después llegaron las actualizaciones: **1.1.0** (modo teclado, favoritas, puntajes y compartir),
-**1.2.0** (modo mando con los botones de Guitar Hero y el japonés como tercer idioma) y **1.2.1**
-(actualizaciones por internet desde la propia app).
+**1.2.0** (modo mando con los botones de Guitar Hero y el japonés como tercer idioma), **1.2.1**
+(actualizaciones por internet desde la propia app) y **1.2.2** (combo sin cortes injustos: GOOD ya no lo rompe).
 
 ### Problemas que encontramos (y cómo se resolvieron)
 
