@@ -6,6 +6,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Environment
 import android.provider.Settings
+import android.text.Html
 import android.util.Log
 import androidx.compose.runtime.mutableStateOf
 import androidx.core.content.FileProvider
@@ -15,7 +16,6 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.json.JSONObject
 import java.io.File
 import java.io.IOException
 import java.net.HttpURLConnection
@@ -30,14 +30,14 @@ import java.net.URL
  */
 object AppUpdater {
     private const val TAG = "AppUpdater"
-    private const val LATEST_RELEASE = "https://api.github.com/repos/ItsThemassii/AppBocchiTheRock-apk/releases/latest"
+    private const val RELEASES = "https://github.com/ItsThemassii/AppBocchiTheRock-apk/releases"
     private const val APK_MIME = "application/vnd.android.package-archive"
 
     data class Release(val version: String, val notes: String, val apkUrl: String, val sizeBytes: Long) {
         val sizeMb: Int get() = ((sizeBytes + 512 * 1024) / (1024 * 1024)).toInt()
     }
 
-    enum class Failure { Network, Download }
+    enum class Failure { Network, Server, Download }
 
     sealed interface State {
         data object Idle : State
@@ -74,14 +74,15 @@ object AppUpdater {
         if (_state.value is State.Checking || _state.value is State.Downloading) return
         _state.value = State.Checking
         scope.launch {
-            val result = runCatching { withContext(Dispatchers.IO) { fetchLatest() } }
+            val result = runCatching { withContext(Dispatchers.IO) { fetchLatest(installedVersion(context)) } }
             val release = result.getOrNull()
             _state.value = when {
                 result.isFailure -> {
                     Log.w(TAG, "No se pudo buscar actualizaciones", result.exceptionOrNull())
-                    if (auto) State.Idle else State.Failed(Failure.Network)
+                    val failure = if (result.exceptionOrNull() is ServerException) Failure.Server else Failure.Network
+                    if (auto) State.Idle else State.Failed(failure)
                 }
-                release != null && isNewer(release.version, installedVersion(context)) -> {
+                release != null -> {
                     if (auto) showPrompt.value = true
                     State.Available(release)
                 }
@@ -90,30 +91,66 @@ object AppUpdater {
         }
     }
 
-    private fun fetchLatest(): Release? {
-        val conn = URL(LATEST_RELEASE).openConnection() as HttpURLConnection
+    /**
+     * Última versión publicada si es más nueva que [installed]; si no, null.
+     *
+     * Se usan las páginas normales de GitHub y no su API: la API solo admite 60 consultas por hora por
+     * conexión, y ese cupo se comparte con todos los que salen a internet por la misma dirección.
+     */
+    internal fun fetchLatest(installed: String): Release? {
+        // releases/latest redirige a releases/tag/vX.Y.Z: la dirección ya dice la versión.
+        val tag = request("$RELEASES/latest", followRedirects = false) { conn ->
+            conn.getHeaderField("Location").orEmpty().substringAfter("/releases/tag/", "")
+        }
+        if (tag.isEmpty()) return null // aún no hay ningún Release
+        val version = Uri.decode(tag).trimStart('v', 'V')
+        if (!isNewer(version, installed)) return null
+
+        val apkPath = parseApkPath(request("$RELEASES/expanded_assets/$tag") { it.readBody() }) ?: return null
+        val apkUrl = "https://github.com$apkPath"
+        val size = request(apkUrl, method = "HEAD") { it.contentLengthLong }
+        // Las novedades son un extra: si fallan, se actualiza igual.
+        val notes = runCatching { parseNotes(request("$RELEASES.atom") { it.readBody() }, tag) }.getOrDefault("")
+        return Release(version, notes, apkUrl, size)
+    }
+
+    /** Ruta del primer .apk en la lista de archivos de un Release. */
+    internal fun parseApkPath(html: String): String? =
+        Regex("href=\"(/[^\"]+/releases/download/[^\"]+\\.apk)\"", RegexOption.IGNORE_CASE).find(html)?.groupValues?.get(1)
+
+    /** Descripción del Release [tag] en el feed Atom, como texto sencillo. */
+    internal fun parseNotes(atom: String, tag: String): String {
+        val entry = atom.split("<entry>").drop(1).firstOrNull { "/releases/tag/$tag\"" in it } ?: return ""
+        val content = Regex("<content[^>]*>(.*?)</content>", RegexOption.DOT_MATCHES_ALL).find(entry)?.groupValues?.get(1).orEmpty()
+        if (content.trim() == "No content.") return ""
+        val html = Html.fromHtml(content, Html.FROM_HTML_MODE_COMPACT).toString() // el HTML viene escapado en el XML
+        return Html.fromHtml(html, Html.FROM_HTML_MODE_COMPACT).toString().trim()
+    }
+
+    /** GitHub contestó, pero con un error (no es culpa de la conexión del usuario). */
+    private class ServerException(code: Int) : IOException("HTTP $code")
+
+    private fun <T> request(
+        url: String,
+        method: String = "GET",
+        followRedirects: Boolean = true,
+        read: (HttpURLConnection) -> T,
+    ): T {
+        val conn = URL(url).openConnection() as HttpURLConnection
         try {
-            conn.connectTimeout = 10_000
-            conn.readTimeout = 10_000
-            conn.setRequestProperty("Accept", "application/vnd.github+json")
+            conn.requestMethod = method
+            conn.instanceFollowRedirects = followRedirects
+            conn.connectTimeout = 15_000
+            conn.readTimeout = 15_000
             conn.setRequestProperty("User-Agent", "BocchiFan-app")
-            if (conn.responseCode != HttpURLConnection.HTTP_OK) throw IOException("HTTP ${conn.responseCode}")
-            val json = JSONObject(conn.inputStream.bufferedReader().use { it.readText() })
-            val assets = json.optJSONArray("assets") ?: return null
-            val apk = (0 until assets.length())
-                .map { assets.getJSONObject(it) }
-                .firstOrNull { it.optString("name").endsWith(".apk", ignoreCase = true) }
-                ?: return null
-            return Release(
-                version = json.optString("tag_name").trimStart('v', 'V'),
-                notes = json.optString("body").trim(),
-                apkUrl = apk.optString("browser_download_url"),
-                sizeBytes = apk.optLong("size"),
-            )
+            if (conn.responseCode !in 200..399) throw ServerException(conn.responseCode)
+            return read(conn)
         } finally {
             conn.disconnect()
         }
     }
+
+    private fun HttpURLConnection.readBody(): String = inputStream.bufferedReader().use { it.readText() }
 
     private fun installedVersion(context: Context): String =
         runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() ?: "0"

@@ -155,7 +155,7 @@ otra vez; el ruido se "suaviza" y queda un tono que se apaga como una cuerda pul
 
 ### 4.7 Actualizaciones (`data/AppUpdater.kt`, `ui/update/UpdateUi.kt`)
 
-Al abrir la app, `AppUpdater` pregunta a la API de GitHub cuál es el **último Release** del repositorio de
+Al abrir la app, `AppUpdater` mira en la web de GitHub cuál es el **último Release** del repositorio de
 APKs (`releases/latest`). Si su etiqueta (por ejemplo `v1.2.1`) es mayor que la versión instalada, el menú
 muestra "¡Nueva versión!" con las novedades (el texto del Release) y un botón para actualizar:
 
@@ -330,6 +330,8 @@ El proyecto se planificó primero y luego se construyó en **4 fases**:
 Después llegaron las actualizaciones: **1.1.0** (modo teclado, favoritas, puntajes y compartir),
 **1.2.0** (modo mando con los botones de Guitar Hero y el japonés como tercer idioma), **1.2.1**
 (actualizaciones por internet desde la propia app) y **1.2.2** (combo sin cortes injustos: GOOD ya no lo rompe).
+La **1.2.3** arregló el buscador de actualizaciones: usaba la API de GitHub, que solo admite 60 consultas
+por hora por conexión y a menudo respondía con un error; ahora usa la web normal, sin ese límite.
 
 ### Problemas que encontramos (y cómo se resolvieron)
 

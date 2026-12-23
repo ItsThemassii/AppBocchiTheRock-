@@ -164,6 +164,7 @@
     <string name="update_permission">インストールするには、Bocchi Fan にアプリのインストールを許可してから戻ってきてください。</string>
     <string name="update_grant">許可する</string>
     <string name="update_error_network">接続できませんでした。インターネットを確認してください。</string>
+    <string name="update_error_server">GitHub が正しく応答していません。しばらくしてからもう一度お試しください。</string>
     <string name="update_error_download">ダウンロードに失敗しました。</string>
     <string name="update_retry">再試行</string>
 </resources>

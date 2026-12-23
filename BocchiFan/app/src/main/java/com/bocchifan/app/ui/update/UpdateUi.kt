@@ -78,6 +78,7 @@ internal fun UpdatePanelContent(state: State, modifier: Modifier = Modifier, tex
             is State.Failed -> {
                 val text = when (s.failure) {
                     AppUpdater.Failure.Network -> R.string.update_error_network
+                    AppUpdater.Failure.Server -> R.string.update_error_server
                     AppUpdater.Failure.Download -> R.string.update_error_download
                 }
                 Message(stringResource(text), textColor)

@@ -172,6 +172,7 @@
     <string name="update_permission">Para instalarla, permite que Bocchi Fan instale apps y vuelve aquí.</string>
     <string name="update_grant">Dar permiso</string>
     <string name="update_error_network">No se pudo conectar. Revisa tu internet.</string>
+    <string name="update_error_server">GitHub no responde bien ahora mismo. Prueba en un rato.</string>
     <string name="update_error_download">La descarga falló.</string>
     <string name="update_retry">Reintentar</string>
 </resources>

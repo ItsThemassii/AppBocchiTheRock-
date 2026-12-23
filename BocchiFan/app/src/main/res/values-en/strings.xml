@@ -164,6 +164,7 @@
     <string name="update_permission">To install it, allow Bocchi Fan to install apps and come back here.</string>
     <string name="update_grant">Allow</string>
     <string name="update_error_network">Could not connect. Check your internet.</string>
+    <string name="update_error_server">GitHub is having trouble right now. Try again later.</string>
     <string name="update_error_download">The download failed.</string>
     <string name="update_retry">Try again</string>
 </resources>
