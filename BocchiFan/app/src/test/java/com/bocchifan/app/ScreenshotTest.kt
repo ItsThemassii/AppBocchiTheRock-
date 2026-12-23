@@ -237,6 +237,27 @@ class ScreenshotTest {
     }
 
     @Test
+    @Config(qualifiers = "es-w860dp-h400dp-xxhdpi")
+    fun resultsFailed() {
+        val result = GameResult(
+            score = 72_345, accuracy = 0.4f, rank = Rank.D, maxCombo = 31,
+            counts = mapOf(Judgment.Perfect to 40, Judgment.Great to 12, Judgment.Good to 9, Judgment.Bad to 8, Judgment.Miss to 22),
+            failed = true,
+        )
+        compose.mainClock.autoAdvance = false
+        compose.setContent {
+            BocchiTheme {
+                Box(Modifier.fillMaxSize().background(StageDark)) {
+                    ResultsOverlay("Seishun Complex", Difficulty.Hard, result, newRecord = false, onRetry = {}, onExit = {})
+                }
+            }
+        }
+        // El GIF se carga en segundo plano: se le da tiempo antes de la captura.
+        repeat(10) { Thread.sleep(100); compose.mainClock.advanceTimeBy(100) }
+        compose.onRoot().captureRoboImage("screenshots/24_results_failed.png")
+    }
+
+    @Test
     @Config(qualifiers = "+ja")
     fun menuJapanese() = shot("19_menu_ja") { MenuScreen(onNavigate = {}) }
 

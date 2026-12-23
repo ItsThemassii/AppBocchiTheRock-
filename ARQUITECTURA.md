@@ -332,6 +332,7 @@ Después llegaron las actualizaciones: **1.1.0** (modo teclado, favoritas, punta
 (actualizaciones por internet desde la propia app) y **1.2.2** (combo sin cortes injustos: GOOD ya no lo rompe).
 La **1.2.3** arregló el buscador de actualizaciones: usaba la API de GitHub, que solo admite 60 consultas
 por hora por conexión y a menudo respondía con un error; ahora usa la web normal, sin ese límite.
+En la **1.2.4**, al perder, el círculo de resultados muestra un GIF de Bocchi al azar (`contenido/imagenes/derrota`).
 
 ### Problemas que encontramos (y cómo se resolvieron)
 

@@ -910,6 +910,20 @@ private fun BoxScope.ErrorOverlay(onExit: () -> Unit) {
     }
 }
 
+/** GIFs de Bocchi al perder (`contenido/imagenes/derrota`): uno al azar, sin repetir el anterior. */
+internal object DefeatGifs {
+    private const val DIR = "imagenes/derrota"
+    private var last: String? = null
+
+    fun pick(context: android.content.Context): String? {
+        val all = context.assets.list(DIR).orEmpty()
+            .filter { it.substringAfterLast('.').lowercase() in setOf("gif", "webp", "png", "jpg", "jpeg") }
+        val chosen = all.filter { it != last }.ifEmpty { all }.randomOrNull() ?: return null
+        last = chosen
+        return "$DIR/$chosen"
+    }
+}
+
 /** Pantalla de resultados: rango, puntuación, combo y conteo de juicios. */
 @Composable
 fun BoxScope.ResultsOverlay(
@@ -923,6 +937,7 @@ fun BoxScope.ResultsOverlay(
 ) {
     val context = LocalContext.current
     val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val defeatGif = remember(result) { if (result.failed) DefeatGifs.pick(context) else null }
     // Capa donde se "graba" la parte del resultado que se comparte como imagen.
     val shareLayer = androidx.compose.ui.graphics.rememberGraphicsLayer()
     Dim {
@@ -958,13 +973,18 @@ fun BoxScope.ResultsOverlay(
                     Spacer(Modifier.height(6.dp))
                     Box(
                         Modifier
-                            .size(92.dp)
+                            .size(if (defeatGif != null) 112.dp else 92.dp)
                             .clip(CircleShape)
                             .background(if (result.failed) Color(0xFFDDD8E8) else BocchiPink)
                             .border(4.dp, Ink, CircleShape),
                         contentAlignment = Alignment.Center,
                     ) {
-                        OutlinedNumber(if (result.failed) "—" else result.rank.label, 44, Color.White)
+                        if (defeatGif != null) {
+                            // Un poco hacia dentro, para que el borde de tinta quede por fuera del GIF.
+                            AnimatedAssetImage(defeatGif, Modifier.matchParentSize().padding(3.dp).clip(CircleShape), crop = true)
+                        } else {
+                            OutlinedNumber(if (result.failed) "—" else result.rank.label, 44, Color.White)
+                        }
                     }
                     Spacer(Modifier.height(8.dp))
                     val badge = when {

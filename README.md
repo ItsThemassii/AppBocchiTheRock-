@@ -3,7 +3,7 @@
 App para Android hecha con cariño por fans de **Bocchi the Rock!**: un juego de ritmo con las canciones
 de Kessoku Band, fichas de los personajes, un reproductor con letras y mucho estilo "cuaderno con stickers".
 
-**Versión 1.2.3** · Kotlin + Jetpack Compose · Android 8.0 o superior
+**Versión 1.2.4** · Kotlin + Jetpack Compose · Android 8.0 o superior
 
 <p align="center">
   <img src="docs/capturas/portada.png" width="230" alt="Portada">
@@ -81,6 +81,7 @@ archivos en `contenido/` y vuelve a compilar:
 | `contenido/imagenes/personajes/` | Retratos: `bocchi.png`, `nijika.png`, `ryo.png`, `kita.png`… |
 | `contenido/imagenes/escenario/` | GIFs de fondo del juego (una subcarpeta por escena). |
 | `contenido/imagenes/carga/` | GIFs de la pantalla de carga. |
+| `contenido/imagenes/derrota/` | GIFs de Bocchi que salen al perder. |
 | `contenido/imagenes/bocchi/` | La Bocchi "cute" del menú. |
 
 Cada carpeta tiene un `LEEME.txt` con los detalles. Las fichas de personajes están en
