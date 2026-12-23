@@ -4,6 +4,9 @@ import android.content.Context
 import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.media.SoundPool
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import com.bocchifan.app.R
 import kotlin.math.abs
 
@@ -13,20 +16,21 @@ import kotlin.math.abs
  * Empieza en negativo (cuenta atrás antes de la música), arranca el audio al llegar a 0 y
  * suaviza la posición que da el reproductor (que avanza a saltos) para que las notas se muevan fluidas.
  */
-class SongClock(private val player: MediaPlayer, leadInMs: Int) {
+class SongClock(private val player: MediaPlayer, leadInMs: Int, private var speed: Float = 1f) {
     private var estimate = -leadInMs.toDouble()
     private var lastNanos = System.nanoTime()
     private var musicStarted = false
+    private var seeking = false
     var paused = false
         private set
 
     fun tick(): Int {
         val now = System.nanoTime()
-        if (!paused) estimate += (now - lastNanos) / 1_000_000.0
+        if (!paused && !seeking) estimate += (now - lastNanos) / 1_000_000.0 * speed
         lastNanos = now
-        if (!paused) {
+        if (!paused && !seeking) {
             if (!musicStarted && estimate >= 0) {
-                player.start()
+                startPlayer()
                 musicStarted = true
             } else if (musicStarted && player.isPlaying) {
                 val error = player.currentPosition - estimate
@@ -49,19 +53,63 @@ class SongClock(private val player: MediaPlayer, leadInMs: Int) {
         if (!paused) return
         paused = false
         lastNanos = System.nanoTime()
-        if (musicStarted) player.start()
+        if (musicStarted && !seeking) startPlayer()
+    }
+
+    /** Coloca la canción en [ms] (modo práctica). Si es negativo, hay cuenta atrás antes de la música. */
+    fun startAt(ms: Int) {
+        if (player.isPlaying) player.pause()
+        estimate = ms.toDouble()
+        lastNanos = System.nanoTime()
+        musicStarted = ms >= 0
+        if (ms > 0) {
+            // Hasta que el reproductor no llega al punto pedido, el reloj espera.
+            seeking = true
+            player.setOnSeekCompleteListener {
+                player.setOnSeekCompleteListener(null)
+                seeking = false
+                lastNanos = System.nanoTime()
+                if (!paused) startPlayer()
+            }
+            player.seekTo(ms.toLong(), MediaPlayer.SEEK_CLOSEST)
+        } else {
+            seeking = false
+            player.seekTo(0)
+        }
+    }
+
+    private fun startPlayer() {
+        player.start()
+        // La velocidad se pone con la música en marcha: antes, en algunos teléfonos arrancaría sola.
+        if (speed != 1f) {
+            runCatching { player.playbackParams = player.playbackParams.setSpeed(speed) }.onFailure { speed = 1f }
+        }
     }
 }
 
 /** Todo lo de una partida: chart, reglas, audio, reloj y sonido de toque. */
 class GameSession(
     context: Context,
-    val chart: Chart,
+    fullChart: Chart,
     assetPath: String,
     songVolume: Float,
     private val tapSoundEnabled: Boolean,
+    private val mods: com.bocchifan.app.data.GameMods = com.bocchifan.app.data.GameMods(),
+    private val practice: com.bocchifan.app.data.Practice? = null,
 ) {
-    val engine = GameEngine(chart)
+    /** En práctica, el trozo de canción elegido (0..duración si es entera). */
+    private val range = practice?.range(fullChart.durationMs)
+    val chart: Chart = if (range != null) fullChart.section(range) else fullChart
+
+    /** En práctica por secciones se vuelve a empezar, con reglas nuevas, al acabar cada vuelta. */
+    var engine by mutableStateOf(newEngine())
+        private set
+
+    private fun newEngine() = GameEngine(
+        chart,
+        noFail = mods.noFail || practice != null,
+        suddenDeath = mods.suddenDeath && practice == null,
+    )
     val player = MediaPlayer()
     val clock: SongClock
     var songCompleted = false
@@ -97,11 +145,27 @@ class GameSession(
         player.setVolume(songVolume, songVolume)
         player.setOnCompletionListener { songCompleted = true }
         player.prepare()
-        clock = SongClock(player, leadInMs = 1500)
+        clock = SongClock(player, leadInMs = 1500, speed = practice?.speed ?: 1f)
+        if (loops) clock.startAt(loopStart)
     }
 
     /** Fin de la última nota (incluidas las largas). */
     val lastNoteEndMs: Int = chart.notes.maxOfOrNull { it.endMs ?: it.timeMs } ?: 0
+
+    val loops: Boolean get() = practice != null && practice.section != 0
+    private val loopStart: Int get() = (range!!.first - 2000).let { if (it <= 0) -1500 else it }
+
+    /** true si toca repetir la sección de práctica. */
+    fun loopFinished(nowMs: Int): Boolean =
+        loops && (songCompleted || nowMs > maxOf(range!!.last, lastNoteEndMs) + 600)
+
+    /** Vuelve al principio de la sección. */
+    fun restartLoop() {
+        songCompleted = false
+        engine = newEngine()
+        recentHits.clear()
+        clock.startAt(loopStart)
+    }
 
     fun press(lane: Int, nowMs: Int) {
         pressed[lane]++

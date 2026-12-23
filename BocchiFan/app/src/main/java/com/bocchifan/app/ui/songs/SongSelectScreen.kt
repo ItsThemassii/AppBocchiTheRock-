@@ -74,6 +74,7 @@ fun SongSelectScreen(
     onBack: () -> Unit,
     onPlay: (Song, Difficulty) -> Unit,
     onScores: () -> Unit = {},
+    onDaily: (com.bocchifan.app.data.DailyPick) -> Unit = {},
 ) {
     SystemBarsAppearance(lightBackground = com.bocchifan.app.ui.theme.PaperIsLight)
     val context = LocalContext.current
@@ -108,6 +109,7 @@ fun SongSelectScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item {
+                DailyCard(allSongs, onDaily)
                 StickerCard(color = Color.White, modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp)) {
                         Text(stringResource(R.string.songs_difficulty), style = MaterialTheme.typography.labelLarge, color = InkSoft)
@@ -140,6 +142,8 @@ fun SongSelectScreen(
                         )
                     }
                 }
+                Spacer(Modifier.height(12.dp))
+                GameOptionsCard()
                 Spacer(Modifier.height(12.dp))
                 // Filtro de favoritas y acceso a la tabla de puntajes.
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {

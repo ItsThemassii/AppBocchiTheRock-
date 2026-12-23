@@ -58,7 +58,11 @@ data class GameResult(
  * Reglas del juego (sin dibujo ni sonido, para poder probarlas):
  * recibe toques/sueltas por carril con su tiempo y calcula juicios, combo, vida y puntos.
  */
-class GameEngine(val chart: Chart) {
+class GameEngine(
+    val chart: Chart,
+    private val noFail: Boolean = false,
+    private val suddenDeath: Boolean = false,
+) {
     private enum class State { Waiting, Holding, Done }
 
     private val notes = chart.notes
@@ -67,17 +71,43 @@ class GameEngine(val chart: Chart) {
 
     private val counts = Judgment.entries.associateWith { 0 }.toMutableMap()
     private var weightSum = 0f
+    private var bonusSum = 0f // puntos extra ganados en Fever
     private var judged = 0
+    private var broken = false // hubo un BAD o un MISS
+    private val deltas = ArrayList<Int>() // ms de cada toque respecto a su nota (+ = tarde)
 
     var combo = 0; private set
     var maxCombo = 0; private set
     var life = 100f; private set
-    val failed: Boolean get() = life <= 0f
+    val failed: Boolean get() = !noFail && (life <= 0f || (suddenDeath && broken))
+
+    /** Barra de Fever, 0 a 1. Se llena con PERFECT y GREAT; llena, se puede activar. */
+    var fever = 0f; private set
+    var feverCount = 0; private set
+    private var feverUntil = Int.MIN_VALUE
+    val feverReady: Boolean get() = fever >= 1f
+
+    fun feverActive(nowMs: Int): Boolean = nowMs < feverUntil
+
+    /** Lo que queda de Fever, de 1 a 0. */
+    fun feverLeft(nowMs: Int): Float = ((feverUntil.toLong() - nowMs) / FEVER_MS.toFloat()).coerceIn(0f, 1f)
+
+    /** Empieza el Fever si la barra está llena: durante unos segundos cada nota vale el doble. */
+    fun activateFever(nowMs: Int): Boolean {
+        if (!feverReady || feverActive(nowMs)) return false
+        fever = 0f
+        feverCount++
+        feverUntil = nowMs + FEVER_MS
+        return true
+    }
+
+    /** Desfase habitual del jugador (mediana, en ms; + = toca tarde) o null si hay pocos toques. */
+    val typicalDelta: Int? get() = if (deltas.size < 20) null else deltas.sorted()[deltas.size / 2]
 
     /** Eventos nuevos desde la última vez que se leyeron (para efectos visuales y sonido). */
     val events = ArrayList<HitEvent>()
 
-    val score: Int get() = if (chart.judgmentCount == 0) 0 else (1_000_000f * weightSum / chart.judgmentCount).roundToInt()
+    val score: Int get() = if (chart.judgmentCount == 0) 0 else (1_000_000f * (weightSum + bonusSum) / chart.judgmentCount).roundToInt()
     val accuracy: Float get() = if (judged == 0) 1f else weightSum / judged
 
     /** Está terminado cuando todas las notas tienen juicio. */
@@ -100,6 +130,7 @@ class GameEngine(val chart: Chart) {
         if (best < 0) return null
         val n = notes[best]
         val j = Windows.judge(nowMs - n.timeMs)!!
+        deltas += nowMs - n.timeMs
         record(j, lane, nowMs, early = nowMs < n.timeMs)
         state[best] = if (n.isHold && j != Judgment.Miss) State.Holding else State.Done
         if (n.isHold && state[best] == State.Done) record(Judgment.Miss, lane, nowMs, false)
@@ -141,6 +172,17 @@ class GameEngine(val chart: Chart) {
     private fun record(j: Judgment, lane: Int, nowMs: Int, early: Boolean) {
         counts[j] = counts.getValue(j) + 1
         weightSum += j.weight
+        if (feverActive(nowMs)) {
+            bonusSum += j.weight
+        } else {
+            fever = (fever + when (j) {
+                Judgment.Perfect -> 1f / 45f
+                Judgment.Great -> 0.5f / 45f
+                Judgment.Good -> 0f
+                Judgment.Bad, Judgment.Miss -> if (feverReady) 0f else -0.06f
+            }).coerceIn(0f, 1f)
+        }
+        if (j.breaksCombo) broken = true
         judged++
         combo = if (j.breaksCombo) 0 else combo + 1
         if (combo > maxCombo) maxCombo = combo
@@ -156,4 +198,8 @@ class GameEngine(val chart: Chart) {
         counts = counts.toMap(),
         failed = failed,
     )
+
+    companion object {
+        const val FEVER_MS = 8000
+    }
 }

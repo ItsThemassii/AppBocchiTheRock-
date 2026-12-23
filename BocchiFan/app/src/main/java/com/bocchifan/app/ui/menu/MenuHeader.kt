@@ -59,14 +59,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.bocchifan.app.R
 import com.bocchifan.app.ui.components.StickerCard
-import com.bocchifan.app.ui.theme.BocchiPink
+import com.bocchifan.app.ui.theme.BocchiRose
+import com.bocchifan.app.ui.theme.BocchiRoseDeep
 import com.bocchifan.app.ui.theme.BocchiPinkDeep
 import com.bocchifan.app.ui.theme.Ink
 import com.bocchifan.app.ui.theme.KitaRed
 import com.bocchifan.app.ui.theme.NijikaYellow
 import com.bocchifan.app.ui.theme.RyoBlue
 
-private val FlyerPaper = Color(0xFFFFD9E6)
+private val FlyerPaper: Color get() = com.bocchifan.app.ui.theme.Palette.member.paper
 
 /**
  * Encabezado del menú: un cartel de concierto rosa pegado al cuaderno con cinta,
@@ -308,7 +309,7 @@ private fun BocchiFace(modifier: Modifier) {
         val stroke = 2.5.dp.toPx()
         val r = size.minDimension / 2f - stroke / 2f
         val c = Offset(size.width / 2f, size.height / 2f)
-        drawCircle(BocchiPink, r, c)
+        drawCircle(BocchiRose, r, c)
         drawCircle(Ink, r, c, style = Stroke(stroke))
         val bangs = Path().apply {
             moveTo(c.x - r * 0.75f, c.y - r * 0.15f)
@@ -316,7 +317,7 @@ private fun BocchiFace(modifier: Modifier) {
             quadraticBezierTo(c.x, c.y - r * 0.05f, c.x + r * 0.25f, c.y - r * 0.5f)
             quadraticBezierTo(c.x + r * 0.35f, c.y - r * 0.05f, c.x + r * 0.75f, c.y - r * 0.15f)
         }
-        drawPath(bangs, BocchiPinkDeep, style = Stroke(stroke))
+        drawPath(bangs, BocchiRoseDeep, style = Stroke(stroke))
         listOf(-1f, 1f).forEach { side ->
             val eye = Offset(c.x + side * r * 0.35f, c.y + r * 0.22f)
             val eyeW = r * 0.34f
@@ -324,7 +325,7 @@ private fun BocchiFace(modifier: Modifier) {
             drawOval(Color.White, Offset(eye.x - eyeW / 2f, eye.y - eyeH / 2f), Size(eyeW, eyeH))
             drawOval(Ink, Offset(eye.x - eyeW * 0.22f, eye.y - eyeH * 0.25f), Size(eyeW * 0.44f, eyeH * 0.5f))
             drawOval(
-                BocchiPinkDeep.copy(alpha = 0.35f),
+                BocchiRoseDeep.copy(alpha = 0.35f),
                 Offset(c.x + side * r * 0.6f - r * 0.14f, c.y + r * 0.45f),
                 Size(r * 0.28f, r * 0.14f),
             )

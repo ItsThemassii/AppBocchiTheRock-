@@ -3,6 +3,9 @@ DERROTA (círculo de la pantalla de resultados al perder)
 
 Cada vez que se pierde una partida sale uno de estos GIFs al azar dentro del círculo.
 
+  Sueltos en esta carpeta  -> Bocchi (también si en Ajustes está elegida la banda)
+  nijika / ryo / kita      -> cuando esa integrante es la elegida
+
 Formatos: .webp o .gif animados (también .png o .jpg fijos)
 Mejor cuadrados y con la cara en el centro, porque las esquinas quedan fuera del círculo.
 Con 400 x 400 basta.

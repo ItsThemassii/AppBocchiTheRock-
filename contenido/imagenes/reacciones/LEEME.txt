@@ -1,0 +1,19 @@
+REACCIONES (personaje en vivo, en la esquina durante la partida)
+================================================================
+
+Hay una carpeta por integrante: bocchi, nijika, ryo y kita.
+En la partida sale la integrante elegida en Ajustes (Bocchi si no eliges).
+
+El nombre del archivo dice cuándo sale:
+
+  normal1     -> cuando todo va tranquilo
+  feliz1      -> combo de 50 o más, o Fever activado
+  nerviosa1   -> justo después de un BAD o un MISS
+  derretida1  -> cuando queda poca vida
+
+Puedes poner varias de la misma emoción (feliz1, feliz2, feliz3...): sale una al azar.
+
+Ejemplo: kita/feliz1.webp
+Formatos: .webp o .gif animados (también .png o .jpg fijos).
+Mejor cuadradas, de 240 x 240, con la cara en el centro: se ven dentro de un círculo.
+Si falta alguna, la app usa un dibujo hecho por código.

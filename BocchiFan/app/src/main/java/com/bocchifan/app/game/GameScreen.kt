@@ -92,6 +92,7 @@ import com.bocchifan.app.ui.components.UiSounds
 import com.bocchifan.app.ui.components.bocchiClickable
 import com.bocchifan.app.ui.components.StickerCard
 import com.bocchifan.app.ui.components.rememberEdgeColor
+import com.bocchifan.app.ui.theme.FavoriteMember
 import com.bocchifan.app.ui.theme.Paper
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
@@ -104,6 +105,15 @@ import androidx.compose.ui.graphics.luminance
 import com.bocchifan.app.ui.placeholder.MangoBox
 import com.bocchifan.app.ui.theme.BocchiPink
 import com.bocchifan.app.ui.theme.BocchiPinkDeep
+import com.bocchifan.app.ui.theme.Palette
+import com.bocchifan.app.data.Achievements
+import com.bocchifan.app.data.DailyChallenge
+import com.bocchifan.app.data.GameMods
+import com.bocchifan.app.data.GameOptions
+import com.bocchifan.app.data.GameSummary
+import com.bocchifan.app.data.NoteStyle
+import kotlin.math.abs
+import kotlin.math.roundToInt
 import com.bocchifan.app.ui.theme.Ink
 import com.bocchifan.app.ui.theme.InkSoft
 import com.bocchifan.app.ui.theme.KitaRed
@@ -118,7 +128,7 @@ private sealed interface Phase {
     data class Loading(val progress: Float) : Phase
     data object Playing : Phase
     data object Paused : Phase
-    data class Finished(val result: GameResult, val newRecord: Boolean) : Phase
+    data class Finished(val result: GameResult, val newRecord: Boolean, val extras: ResultExtras) : Phase
     /** Festejo de FULL COMBO / ALL PERFECT antes de los resultados. */
     data class Celebrating(val result: GameResult) : Phase
     data object Error : Phase
@@ -126,8 +136,14 @@ private sealed interface Phase {
 
 /** Partida completa: carga/analiza la canción, juega en horizontal y muestra los resultados. */
 @Composable
-fun GameScreen(songPath: String, difficulty: Difficulty, onExit: () -> Unit) {
+fun GameScreen(songPath: String, difficulty: Difficulty, onExit: () -> Unit, daily: Boolean = false) {
     val context = LocalContext.current
+    // El reto del día trae sus propias reglas; en una partida normal mandan las opciones elegidas.
+    val dailyPick = remember { if (daily) DailyChallenge.pick(SongRepository.all(context)) else null }
+    val mods = remember { if (daily) dailyPick?.mods ?: GameMods() else GameOptions.mods.value }
+    val practice = remember { if (daily) null else GameOptions.practice.value }
+    val rate = practice?.speed ?: 1f
+    val noteStyle = GameOptions.noteStyle.value
     val song = remember(songPath) { SongRepository.byPath(context, songPath) }
     val title = song?.title ?: songPath.substringAfterLast('/')
 
@@ -143,7 +159,8 @@ fun GameScreen(songPath: String, difficulty: Difficulty, onExit: () -> Unit) {
     val time = remember { mutableIntStateOf(-1500) }
     val hud = remember { HudState() }
     val approach = GameSettings.approachMs
-    val offset = GameSettings.offsetMs.value
+    // El reloj va en tiempo de canción: si va más lenta, el mismo retraso son menos ms de canción.
+    val offset = (GameSettings.offsetMs.value * rate).roundToInt()
 
     // Carga (o recarga al reintentar) y bucle de la partida.
     LaunchedEffect(songPath, difficulty, attempt) {
@@ -154,9 +171,15 @@ fun GameScreen(songPath: String, difficulty: Difficulty, onExit: () -> Unit) {
             val analysis = withContext(Dispatchers.Default) {
                 SongAnalysis.load(context, songPath) { p -> phase = Phase.Loading(p) }
             }
-            val chart = ChartBuilder.build(analysis.onsets, analysis.durationMs, difficulty)
+            val seed = when {
+                !mods.random -> 7L
+                dailyPick != null -> dailyPick.day // los mismos carriles para todos ese día
+                else -> System.nanoTime()
+            }
+            val chart = ChartBuilder.build(analysis.onsets, analysis.durationMs, difficulty, seed, randomLanes = mods.random)
+                .let { if (mods.mirror) it.mirrored() else it }
             withContext(Dispatchers.IO) {
-                GameSession(context, chart, songPath, GameSettings.songVolume.value, GameSettings.tapSound.value)
+                GameSession(context, chart, songPath, GameSettings.songVolume.value, GameSettings.tapSound.value, mods, practice)
             }
         } catch (e: Exception) {
             Log.e("GameScreen", "No se pudo cargar $songPath", e)
@@ -187,20 +210,48 @@ fun GameScreen(songPath: String, difficulty: Difficulty, onExit: () -> Unit) {
             s.collectHits()
             time.intValue = now
 
-            val done = s.engine.failed ||
-                (s.engine.finished && now > s.lastNoteEndMs + 1500) ||
-                s.songCompleted
+            if (s.loopFinished(now)) {
+                // Práctica por partes: otra vuelta.
+                s.restartLoop()
+                hud.reset()
+                continue
+            }
+            val done = !s.loops && (
+                s.engine.failed ||
+                    (s.engine.finished && now > s.lastNoteEndMs + 1500) ||
+                    s.songCompleted
+                )
             if (done) {
                 s.stopMusic()
                 val result = s.engine.result()
-                val record = GameRecords.save(context, songPath, difficulty, result)
-                if (result.fullCombo) {
+                // Ni la práctica ni "Sin perder" guardan récord.
+                val record = practice == null && !mods.noFail && GameRecords.save(context, songPath, difficulty, result)
+                val streak = if (dailyPick != null && !result.failed) DailyChallenge.complete(context, dailyPick.day) else 0
+                val news = if (practice != null) emptyList() else {
+                    Achievements.onGameFinished(context, GameSummary(difficulty, result, mods, s.engine.feverCount, streak))
+                }
+                val sync = s.engine.typicalDelta?.let { (it / rate).roundToInt() }?.takeIf { abs(it) >= 12 }?.let {
+                    val auto = GameOptions.autoSync.value
+                    if (auto) GameSettings.setOffset(GameSettings.offsetMs.value + it)
+                    SyncInfo(it, applied = auto)
+                }
+                val extras = ResultExtras(
+                    tags = buildList {
+                        if (daily && streak == 0) add(R.string.daily_title) // si se superó, ya sale la racha
+                        if (practice != null) add(R.string.practice_title)
+                        addAll(mods.labels)
+                    },
+                    dailyStreak = streak,
+                    sync = sync,
+                    achievements = news,
+                )
+                if (result.fullCombo && practice == null) {
                     // ¡Sin fallos! Un momento de festejo antes de los resultados.
                     phase = Phase.Celebrating(result)
                     UiSounds.play(UiSound.Chord)
                     kotlinx.coroutines.delay(2200)
                 }
-                phase = Phase.Finished(result, record)
+                phase = Phase.Finished(result, record, extras)
             }
         }
     }
@@ -249,6 +300,10 @@ fun GameScreen(songPath: String, difficulty: Difficulty, onExit: () -> Unit) {
     LaunchedEffect(phase, keyboard, pad) {
         if ((keyboard || pad) && phase == Phase.Playing) runCatching { focus.requestFocus() }
     }
+    val startFever = {
+        val s = session
+        if (s != null && phase == Phase.Playing && s.engine.activateFever(time.intValue)) UiSounds.play(UiSound.Chord)
+    }
     val keyHandler: (androidx.compose.ui.input.key.KeyEvent) -> Boolean = handler@{ e ->
         if (!keyboard && !pad) return@handler false
         val native = e.nativeKeyEvent
@@ -268,6 +323,13 @@ fun GameScreen(songPath: String, difficulty: Difficulty, onExit: () -> Unit) {
             }
             keyboard && code == android.view.KeyEvent.KEYCODE_ENTER && phase == Phase.Paused -> {
                 if (down) { session?.clock?.resume(); phase = Phase.Playing }
+                true
+            }
+            phase == Phase.Playing && (
+                (keyboard && code == android.view.KeyEvent.KEYCODE_ENTER && code !in keys) ||
+                    (pad && code == android.view.KeyEvent.KEYCODE_BUTTON_SELECT && code !in padKeys)
+                ) -> {
+                if (down && native.repeatCount == 0) startFever()
                 true
             }
             else -> {
@@ -313,6 +375,7 @@ fun GameScreen(songPath: String, difficulty: Difficulty, onExit: () -> Unit) {
                 nowMs = { time.intValue },
                 approachMs = approach,
                 overBackdrop = backdrop != null,
+                noteStyle = noteStyle,
                 keyLabels = when {
                     keyboard && pad -> keys.indices.map { "${GameSettings.keyLabel(keys[it])} · ${GameSettings.keyLabel(padKeys[it])}" }
                     pad -> padKeys.map(GameSettings::keyLabel)
@@ -357,6 +420,16 @@ fun GameScreen(songPath: String, difficulty: Difficulty, onExit: () -> Unit) {
                         phase = Phase.Paused
                     }
                 },
+                tags = buildList {
+                    if (practice != null) add(R.string.practice_title)
+                    addAll(mods.labels)
+                },
+                feverKey = when {
+                    keyboard -> "Enter"
+                    pad -> "Select"
+                    else -> null
+                },
+                onFever = startFever,
             )
         }
 
@@ -372,6 +445,7 @@ fun GameScreen(songPath: String, difficulty: Difficulty, onExit: () -> Unit) {
                 difficulty = difficulty,
                 result = p.result,
                 newRecord = p.newRecord,
+                extras = p.extras,
                 onRetry = { attempt++ },
                 onExit = onExit,
             )
@@ -379,6 +453,7 @@ fun GameScreen(songPath: String, difficulty: Difficulty, onExit: () -> Unit) {
             Phase.Error -> ErrorOverlay(onExit)
             Phase.Playing -> Unit
         }
+        (phase as? Phase.Finished)?.let { AchievementToasts(it.extras.achievements) }
     }
 }
 
@@ -440,14 +515,15 @@ fun GameView(
     approachMs: Int,
     modifier: Modifier = Modifier,
     overBackdrop: Boolean = false,
+    noteStyle: NoteStyle = NoteStyle.Classic,
     keyLabels: List<String>? = null, // en modo teclado: la tecla de cada carril bajo la línea
 ) {
     val measurer = androidx.compose.ui.text.rememberTextMeasurer()
     Canvas(modifier) {
         val now = nowMs()
         val g = FieldGeometry(size.width, size.height)
-        drawStage(now, overBackdrop)
-        drawPlayfield(g, chart, engine, pressed, hits, now, approachMs)
+        drawStage(now, overBackdrop, fever = engine.feverActive(now))
+        drawPlayfield(g, chart, engine, pressed, hits, now, approachMs, noteStyle)
         keyLabels?.forEachIndexed { lane, label ->
             val layout = measurer.measure(
                 label,
@@ -477,8 +553,15 @@ class HudState {
     var cutIn by mutableStateOf<CutIn?>(null)
     private var lastCutInStep = 0
 
+    /** Barra de Fever (0..1); con el Fever en marcha, lo que queda. */
+    var fever by mutableFloatStateOf(0f)
+    var feverActive by mutableStateOf(false)
+    var mood by mutableStateOf(BocchiMood.Normal)
+    private var lastMissMs = Int.MIN_VALUE / 2
+
     fun reset() {
         score = 0; combo = 0; life = 100f; progress = 0f; lastJudgment = null; cutIn = null; lastCutInStep = 0
+        fever = 0f; feverActive = false; mood = BocchiMood.Normal; lastMissMs = Int.MIN_VALUE / 2
     }
 
     fun update(engine: GameEngine, nowMs: Int, durationMs: Int) {
@@ -489,12 +572,25 @@ class HudState {
         if ((p * 200).toInt() != (progress * 200).toInt()) progress = p
         // Si pasan varias cosas en el mismo cuadro se enseña la peor: así se ve por qué se cortó el combo.
         engine.events.maxByOrNull { it.judgment.ordinal }?.let { lastJudgment = it }
-        // Cada 50 de combo entra una integrante distinta de Kessoku Band.
+        val active = engine.feverActive(nowMs)
+        if (feverActive != active) feverActive = active
+        val f = ((if (active) engine.feverLeft(nowMs) else engine.fever) * 100).toInt() / 100f
+        if (fever != f) fever = f
+
+        if (engine.events.any { it.judgment.breaksCombo }) lastMissMs = nowMs
+        val m = when {
+            engine.life < 30f -> BocchiMood.Melting
+            nowMs - lastMissMs < 1800 -> BocchiMood.Nervous
+            active || combo >= 50 -> BocchiMood.Happy
+            else -> BocchiMood.Normal
+        }
+        if (mood != m) mood = m
+        // Cada 50 de combo entra la integrante elegida o, si no hay, una distinta de la banda.
         val step = combo / 50
         if (step < lastCutInStep) lastCutInStep = step // se cortó el combo: vuelven a salir desde el 50
         if (step > lastCutInStep) {
             lastCutInStep = step
-            cutIn = CutIn(CUT_IN_MEMBERS[(step - 1) % CUT_IN_MEMBERS.size], step * 50, nowMs)
+            cutIn = CutIn(Palette.member.id ?: CUT_IN_MEMBERS[(step - 1) % CUT_IN_MEMBERS.size], step * 50, nowMs)
         }
     }
 }
@@ -516,7 +612,16 @@ private fun OutlinedNumber(text: String, size: Int, color: Color, modifier: Modi
 }
 
 @Composable
-fun BoxScope.Hud(title: String, difficulty: Difficulty, hud: HudState, nowMs: () -> Int, onPause: () -> Unit) {
+fun BoxScope.Hud(
+    title: String,
+    difficulty: Difficulty,
+    hud: HudState,
+    nowMs: () -> Int,
+    onPause: () -> Unit,
+    tags: List<Int> = emptyList(),
+    feverKey: String? = null, // tecla o botón que activa el Fever (teclado y mando)
+    onFever: () -> Unit = {},
+) {
     // Progreso de la canción.
     Box(
         Modifier
@@ -535,6 +640,11 @@ fun BoxScope.Hud(title: String, difficulty: Difficulty, hud: HudState, nowMs: ()
         Column(Modifier.weight(1f)) {
             Text("SCORE", color = BocchiPink, fontWeight = FontWeight.Black, fontSize = 11.sp, letterSpacing = 2.sp)
             OutlinedNumber("%07d".format(hud.score), 26, Color.White)
+            // Modificadores: a la izquierda, para no tapar las notas que llegan por el centro.
+            tags.forEach {
+                Spacer(Modifier.height(4.dp))
+                SmallTag(stringResource(it), Ink.copy(alpha = 0.8f))
+            }
         }
         Column(
             Modifier.weight(1.4f),
@@ -559,7 +669,7 @@ fun BoxScope.Hud(title: String, difficulty: Difficulty, hud: HudState, nowMs: ()
             horizontalArrangement = Arrangement.End,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            LifeBar(hud.life, Modifier.width(150.dp))
+            LifeBar(hud.life, Modifier.weight(1f, fill = false).widthIn(max = 150.dp).fillMaxWidth())
             Spacer(Modifier.width(12.dp))
             Box(
                 Modifier
@@ -574,6 +684,9 @@ fun BoxScope.Hud(title: String, difficulty: Difficulty, hud: HudState, nowMs: ()
             }
         }
     }
+
+    if (GameOptions.liveBocchi.value) LiveBocchi(hud.mood, nowMs)
+    FeverButton(hud.fever, hud.feverActive, nowMs, feverKey, onFever)
 
     // Cut-in de la banda a la izquierda (fuera de los carriles).
     hud.cutIn?.let { CutInPanel(it, nowMs) }
@@ -630,7 +743,7 @@ private fun BoxScope.CutInPanel(cut: CutIn, nowMs: () -> Int) {
         "nijika" -> NijikaYellow
         "ryo" -> com.bocchifan.app.ui.theme.RyoBlue
         "kita" -> KitaRed
-        else -> BocchiPink
+        else -> com.bocchifan.app.ui.theme.BocchiRose
     }
     Box(
         Modifier
@@ -910,17 +1023,30 @@ private fun BoxScope.ErrorOverlay(onExit: () -> Unit) {
     }
 }
 
-/** GIFs de Bocchi al perder (`contenido/imagenes/derrota`): uno al azar, sin repetir el anterior. */
+/**
+ * GIFs al perder: uno al azar, sin repetir el anterior. Los de Bocchi (o la banda) están en
+ * `contenido/imagenes/derrota`; los de las demás, en una carpeta con su nombre.
+ */
 internal object DefeatGifs {
     private const val DIR = "imagenes/derrota"
     private var last: String? = null
 
-    fun pick(context: android.content.Context): String? {
-        val all = context.assets.list(DIR).orEmpty()
-            .filter { it.substringAfterLast('.').lowercase() in setOf("gif", "webp", "png", "jpg", "jpeg") }
-        val chosen = all.filter { it != last }.ifEmpty { all }.randomOrNull() ?: return null
-        last = chosen
-        return "$DIR/$chosen"
+    fun pick(context: android.content.Context, member: FavoriteMember = FavoriteMember.Band): String? {
+        val own = member != FavoriteMember.Band && member != FavoriteMember.Bocchi
+        val dir = if (own) "$DIR/${member.id}" else DIR
+        val all = context.assets.list(dir).orEmpty()
+            // Solo los archivos sueltos: las subcarpetas son de otras integrantes.
+            .filter { '/' !in it && it.substringAfterLast('.').lowercase() in setOf("gif", "webp", "png", "jpg", "jpeg") }
+            .map { "$dir/$it" }
+        return all.filter { it != last }.ifEmpty { all }.randomOrNull()?.also { last = it }
+    }
+
+    /** Lo que se dice de cada una al perder, según su carácter. */
+    fun hint(member: FavoriteMember): Int = when (member) {
+        FavoriteMember.Band, FavoriteMember.Bocchi -> R.string.game_failed_hint
+        FavoriteMember.Nijika -> R.string.game_failed_nijika
+        FavoriteMember.Ryo -> R.string.game_failed_ryo
+        FavoriteMember.Kita -> R.string.game_failed_kita
     }
 }
 
@@ -934,10 +1060,11 @@ fun BoxScope.ResultsOverlay(
     onRetry: () -> Unit,
     onExit: () -> Unit,
     speed: Int = GameSettings.speed.value,
+    extras: ResultExtras = ResultExtras(),
 ) {
     val context = LocalContext.current
     val scope = androidx.compose.runtime.rememberCoroutineScope()
-    val defeatGif = remember(result) { if (result.failed) DefeatGifs.pick(context) else null }
+    val defeatGif = remember(result) { if (result.failed) DefeatGifs.pick(context, Palette.member) else null }
     // Capa donde se "graba" la parte del resultado que se comparte como imagen.
     val shareLayer = androidx.compose.ui.graphics.rememberGraphicsLayer()
     Dim {
@@ -1012,7 +1139,7 @@ fun BoxScope.ResultsOverlay(
                     if (result.failed) {
                         Spacer(Modifier.height(6.dp))
                         Text(
-                            stringResource(R.string.game_failed_hint),
+                            stringResource(DefeatGifs.hint(Palette.member)),
                             color = InkSoft,
                             style = MaterialTheme.typography.bodySmall,
                             textAlign = TextAlign.Center,
@@ -1033,7 +1160,12 @@ fun BoxScope.ResultsOverlay(
                         Spacer(Modifier.width(8.dp))
                     }
                     // Dificultad y velocidad de notas con las que se jugó.
-                    Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+                    androidx.compose.foundation.layout.FlowRow(
+                        Modifier.padding(top = 4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
                         Text(
                             stringResource(difficulty.label).uppercase(),
                             color = Color.White,
@@ -1054,6 +1186,8 @@ fun BoxScope.ResultsOverlay(
                                 .background(NijikaYellow)
                                 .padding(horizontal = 8.dp, vertical = 2.dp),
                         )
+                        extras.tags.forEach { SmallTag(stringResource(it), Ink) }
+                        if (extras.dailyStreak > 0) SmallTag(stringResource(R.string.daily_streak, extras.dailyStreak), KitaRed)
                     }
                     Row(verticalAlignment = Alignment.Bottom) {
                         Text(numberFormat.format(result.score), fontSize = 30.sp, fontWeight = FontWeight.Black, fontStyle = FontStyle.Italic, color = Ink)
@@ -1091,6 +1225,7 @@ fun BoxScope.ResultsOverlay(
                     }
                 }
             }
+            extras.sync?.let { SyncRow(it) }
             // Botones (fuera de la imagen que se comparte).
             Row(
                 Modifier.padding(start = 20.dp, end = 20.dp, bottom = 16.dp),
@@ -1111,6 +1246,43 @@ fun BoxScope.ResultsOverlay(
                 OverlayButton(stringResource(R.string.game_choose_song), BocchiPink, onExit, Modifier.weight(1f))
             }
             }
+        }
+    }
+}
+
+/** "Sueles tocar 30 ms tarde" con un botón para corregirlo (o el aviso de que ya se corrigió). */
+@Composable
+private fun SyncRow(info: SyncInfo) {
+    var applied by remember(info) { mutableStateOf(info.applied) }
+    Row(
+        Modifier.padding(start = 20.dp, end = 20.dp, bottom = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Text(
+            stringResource(if (info.deltaMs > 0) R.string.sync_late else R.string.sync_early, abs(info.deltaMs)),
+            color = InkSoft,
+            fontWeight = FontWeight.Bold,
+            fontSize = 13.sp,
+        )
+        if (applied) {
+            Text("✓ " + stringResource(R.string.sync_fixed), color = Color(0xFF2C8A60), fontWeight = FontWeight.Black, fontSize = 13.sp)
+        } else {
+            Text(
+                stringResource(R.string.sync_fix),
+                color = Ink,
+                fontWeight = FontWeight.Black,
+                fontSize = 13.sp,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(50))
+                    .background(NijikaYellow)
+                    .border(2.dp, Ink, RoundedCornerShape(50))
+                    .bocchiClickable {
+                        GameSettings.setOffset(GameSettings.offsetMs.value + info.deltaMs)
+                        applied = true
+                    }
+                    .padding(horizontal = 14.dp, vertical = 6.dp),
+            )
         }
     }
 }

@@ -8,6 +8,17 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import com.bocchifan.app.data.Achievement
+import com.bocchifan.app.data.GameMods
+import com.bocchifan.app.data.GameOptions
+import com.bocchifan.app.data.NoteStyle
+import com.bocchifan.app.data.Practice
+import com.bocchifan.app.game.AchievementToasts
+import com.bocchifan.app.game.BocchiMood
+import com.bocchifan.app.game.ResultExtras
+import com.bocchifan.app.game.SyncInfo
+import com.bocchifan.app.ui.theme.FavoriteMember
+import com.bocchifan.app.ui.theme.Palette
 import com.bocchifan.app.game.Chart
 import com.bocchifan.app.game.Difficulty
 import com.bocchifan.app.game.GameEngine
@@ -238,7 +249,26 @@ class ScreenshotTest {
 
     @Test
     @Config(qualifiers = "es-w860dp-h400dp-xxhdpi")
-    fun resultsFailed() {
+    fun resultsFailed() = failedShot("24_results_failed")
+
+    @Test
+    @Config(qualifiers = "es-w640dp-h360dp-xxhdpi")
+    fun resultsFailedNijika() = failedAs(FavoriteMember.Nijika, "36_failed_nijika")
+
+    @Test
+    @Config(qualifiers = "ja-w640dp-h360dp-xxhdpi")
+    fun resultsFailedRyo() = failedAs(FavoriteMember.Ryo, "37_failed_ryo")
+
+    @Test
+    @Config(qualifiers = "en-w640dp-h360dp-xxhdpi")
+    fun resultsFailedKita() = failedAs(FavoriteMember.Kita, "38_failed_kita")
+
+    private fun failedAs(member: FavoriteMember, name: String) {
+        Palette.setMember(member)
+        try { failedShot(name) } finally { Palette.setMember(FavoriteMember.Band) }
+    }
+
+    private fun failedShot(name: String) {
         val result = GameResult(
             score = 72_345, accuracy = 0.4f, rank = Rank.D, maxCombo = 31,
             counts = mapOf(Judgment.Perfect to 40, Judgment.Great to 12, Judgment.Good to 9, Judgment.Bad to 8, Judgment.Miss to 22),
@@ -254,7 +284,7 @@ class ScreenshotTest {
         }
         // El GIF se carga en segundo plano: se le da tiempo antes de la captura.
         repeat(10) { Thread.sleep(100); compose.mainClock.advanceTimeBy(100) }
-        compose.onRoot().captureRoboImage("screenshots/24_results_failed.png")
+        compose.onRoot().captureRoboImage("screenshots/$name.png")
     }
 
     @Test
@@ -282,6 +312,115 @@ class ScreenshotTest {
         )
         Box(Modifier.fillMaxSize().background(StageDark)) {
             ResultsOverlay("ギターと孤独と蒼い惑星", Difficulty.Hard, result, newRecord = false, onRetry = {}, onExit = {})
+        }
+    }
+
+    // ---------------------------------------------------------------- 1.3.0
+
+    private fun play(name: String, mood: BocchiMood, style: NoteStyle, feverOn: Boolean, tags: List<Int> = emptyList(), cutIn: Boolean = false) {
+        val notes = List(60) { Note(1000 + it * 260, (it * 3) % LANES, if (it % 9 == 4) 1900 + it * 260 else null) }
+        val chart = Chart(notes, 20_000)
+        val engine = GameEngine(chart)
+        val now = 13_400
+        notes.filter { it.timeMs <= now - 60 }.forEach { engine.press(it.lane, it.timeMs + 10) }
+        if (feverOn) engine.activateFever(now - 2500)
+        val hud = HudState()
+        hud.update(engine, now, chart.durationMs)
+        hud.mood = mood
+        hud.cutIn = if (cutIn) com.bocchifan.app.game.CutIn("bocchi", 50, now - 700) else null
+        compose.mainClock.autoAdvance = false
+        compose.setContent {
+            BocchiTheme {
+                Box(Modifier.fillMaxSize().background(StageDark)) {
+                    GameView(chart, engine, IntArray(LANES), emptyList(), { now }, approachMs = 1400, modifier = Modifier.fillMaxSize(), noteStyle = style)
+                    Hud("Seishun Complex", Difficulty.Hard, hud, { now }, onPause = {}, tags = tags)
+                }
+            }
+        }
+        repeat(8) { Thread.sleep(60); compose.mainClock.advanceTimeBy(200) }
+        compose.onRoot().captureRoboImage("screenshots/$name.png")
+    }
+
+    @Test
+    @Config(qualifiers = "es-w640dp-h360dp-xxhdpi")
+    fun playFever() = play("25_fever", BocchiMood.Happy, NoteStyle.Star, feverOn = true, cutIn = true)
+
+    @Test
+    @Config(qualifiers = "es-w640dp-h360dp-xxhdpi")
+    fun playPicks() = play("26_picks", BocchiMood.Nervous, NoteStyle.Pick, feverOn = false, tags = listOf(R.string.practice_title, R.string.mod_mirror))
+
+    @Test
+    @Config(qualifiers = "es-w860dp-h400dp-xxhdpi")
+    fun playCubes() = play("27_cubes_melting", BocchiMood.Melting, NoteStyle.Cube, feverOn = false)
+
+    private fun playAs(member: FavoriteMember, name: String, mood: BocchiMood) {
+        Palette.setMember(member)
+        try { play(name, mood, NoteStyle.Cube, feverOn = false) } finally { Palette.setMember(FavoriteMember.Band) }
+    }
+
+    @Test
+    @Config(qualifiers = "es-w640dp-h360dp-xxhdpi")
+    fun playNijika() = playAs(FavoriteMember.Nijika, "33_live_nijika", BocchiMood.Melting)
+
+    @Test
+    @Config(qualifiers = "es-w640dp-h360dp-xxhdpi")
+    fun playRyo() = playAs(FavoriteMember.Ryo, "34_live_ryo", BocchiMood.Normal)
+
+    @Test
+    @Config(qualifiers = "es-w640dp-h360dp-xxhdpi")
+    fun playKita() = playAs(FavoriteMember.Kita, "35_live_kita", BocchiMood.Happy)
+
+    @Test
+    fun achievementsScreen() {
+        val context = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        context.getSharedPreferences("achievements", 0).edit()
+            .putStringSet("unlocked", setOf("FirstLive", "FullCombo", "Combo100", "Fails10", "Fever")).commit()
+        shot("28_achievements") { com.bocchifan.app.ui.achievements.AchievementsScreen(onBack = {}) }
+    }
+
+    @Test
+    @Config(qualifiers = "+h1300dp")
+    fun playOptions() {
+        GameOptions.setMods(GameMods(mirror = true, suddenDeath = true))
+        GameOptions.setPractice(Practice(0.75f, 2))
+        try {
+            shot("29_play_options") {
+                Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color.White).padding(16.dp)) {
+                    com.bocchifan.app.ui.songs.OptionsBody()
+                }
+            }
+        } finally {
+            GameOptions.setMods(GameMods())
+            GameOptions.setPractice(null)
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "+h1500dp")
+    fun memberNijika() {
+        Palette.setMember(FavoriteMember.Nijika)
+        try { shot("30_menu_nijika") { MenuScreen(onNavigate = {}) } } finally { Palette.setMember(FavoriteMember.Band) }
+    }
+
+    @Test
+    @Config(qualifiers = "+h2600dp")
+    fun settingsRyo() {
+        Palette.setMember(FavoriteMember.Ryo)
+        try { shot("31_settings_ryo") { SettingsScreen(onBack = {}) } } finally { Palette.setMember(FavoriteMember.Band) }
+    }
+
+    @Test
+    @Config(qualifiers = "es-w640dp-h360dp-xxhdpi")
+    fun resultsExtras() = shot("32_results_extras") {
+        val result = GameResult(
+            score = 1_112_345, accuracy = 0.96f, rank = Rank.S, maxCombo = 214,
+            counts = mapOf(Judgment.Perfect to 401, Judgment.Great to 120, Judgment.Good to 20, Judgment.Bad to 0, Judgment.Miss to 1),
+            failed = false,
+        )
+        val extras = ResultExtras(listOf(R.string.mod_mirror), 3, SyncInfo(34, false), listOf(Achievement.Mirror))
+        Box(Modifier.fillMaxSize().background(StageDark)) {
+            ResultsOverlay("Seishun Complex", Difficulty.Expert, result, newRecord = true, onRetry = {}, onExit = {}, extras = extras)
+            AchievementToasts(extras.achievements)
         }
     }
 }

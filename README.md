@@ -3,7 +3,7 @@
 App para Android hecha con cariño por fans de **Bocchi the Rock!**: un juego de ritmo con las canciones
 de Kessoku Band, fichas de los personajes, un reproductor con letras y mucho estilo "cuaderno con stickers".
 
-**Versión 1.2.4** · Kotlin + Jetpack Compose · Android 8.0 o superior
+**Versión 1.3.0** · Kotlin + Jetpack Compose · Android 8.0 o superior
 
 <p align="center">
   <img src="docs/capturas/portada.png" width="230" alt="Portada">
@@ -25,7 +25,15 @@ de Kessoku Band, fichas de los personajes, un reproductor con letras y mucho est
   - 5 carriles en perspectiva, en horizontal.
   - **Las notas se crean solas analizando el audio** (no hay que hacerlas a mano).
   - 4 dificultades: Fácil, Normal, Difícil y Experto.
-  - Juicios PERFECT / GREAT / GOOD / BAD / MISS, combo, vida y puntuación de hasta 1 000 000.
+  - Juicios PERFECT / GREAT / GOOD / BAD / MISS, combo, vida y puntuación de hasta 1 000 000 (más lo que ganes en Fever).
+  - 🎆 **Fever**: los PERFECT llenan una barra; al activarla, 8 segundos de puntos dobles con luces de concierto.
+  - 😳 **Personaje en vivo**: Bocchi (o la integrante que elijas) reacciona en una esquina a cómo vas jugando,
+    con tus propias animaciones (o dibujada por código si no las pones).
+  - 🎛️ **Modificadores**: espejo, notas al azar, sin perder y muerte súbita.
+  - 🐢 **Modo práctica**: canción al 50, 75 o 100 % y repetición de una cuarta parte.
+  - 📅 **Reto del día** con racha de días seguidos.
+  - 🎯 **Sincronía**: mide si tocas antes o después y lo corrige (útil con Bluetooth).
+  - 🎨 Notas con forma **clásica, de púa, de estrella o de cubo**.
   - Cut-ins de Kessoku Band cada 50 de combo, festejo de FULL COMBO / ALL PERFECT y récords por canción.
   - Fondos de concierto animados (uno al azar por canción).
   - 🎮 **Modo mando**: juega con un mando Bluetooth o USB (Xbox, PlayStation o una guitarra de Guitar Hero),
@@ -37,6 +45,9 @@ de Kessoku Band, fichas de los personajes, un reproductor con letras y mucho est
     canción en las 4 dificultades.
   - 📤 **Compartir resultado**: captura con puntuación, rango, dificultad y velocidad para enviarla por
     WhatsApp u otras redes.
+- 📒 **Cuaderno de logros** con 18 stickers.
+- 💖 **Tu integrante**: elige a una y cambian los colores de la app y quién sale en los combos.
+- 🎂 **Cumpleaños** de los personajes en el menú.
 - 👥 **Personajes**: 12 fichas con edad, estatura, cumpleaños, seiyū, biografía y curiosidades.
 - 🎧 **Reproductor** con la portada de cada canción, aleatorio/repetir y **letras**: el botón *Buscar*
   abre el navegador, pegas la letra y se guarda. Si trae tiempos (LRC), se ilumina al ritmo.
@@ -81,7 +92,8 @@ archivos en `contenido/` y vuelve a compilar:
 | `contenido/imagenes/personajes/` | Retratos: `bocchi.png`, `nijika.png`, `ryo.png`, `kita.png`… |
 | `contenido/imagenes/escenario/` | GIFs de fondo del juego (una subcarpeta por escena). |
 | `contenido/imagenes/carga/` | GIFs de la pantalla de carga. |
-| `contenido/imagenes/derrota/` | GIFs de Bocchi que salen al perder. |
+| `contenido/imagenes/derrota/` | GIFs que salen al perder: los de Bocchi sueltos y los de las demás en `nijika`, `ryo` y `kita`. |
+| `contenido/imagenes/reacciones/` | Opcional: animaciones del personaje en vivo, en una carpeta por integrante (`bocchi`, `nijika`, `ryo`, `kita`) con `normal1`, `feliz1`, `nerviosa1`, `derretida1`… |
 | `contenido/imagenes/bocchi/` | La Bocchi "cute" del menú. |
 
 Cada carpeta tiene un `LEEME.txt` con los detalles. Las fichas de personajes están en

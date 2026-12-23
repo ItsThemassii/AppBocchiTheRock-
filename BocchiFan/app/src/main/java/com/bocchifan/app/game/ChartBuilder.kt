@@ -26,7 +26,7 @@ object ChartBuilder {
         Difficulty.Expert -> Params(minGapMs = 125, keepFraction = 1f, holdMinMs = 600, chordFraction = 0.16f, maxJump = 4, holdOverlap = true)
     }
 
-    fun build(onsets: List<Onset>, durationMs: Int, difficulty: Difficulty, seed: Long = 7L): Chart {
+    fun build(onsets: List<Onset>, durationMs: Int, difficulty: Difficulty, seed: Long = 7L, randomLanes: Boolean = false): Chart {
         if (onsets.isEmpty()) return Chart(emptyList(), durationMs)
         val p = params(difficulty)
         val random = Random(seed + difficulty.ordinal * 101)
@@ -66,7 +66,7 @@ object ChartBuilder {
         var prevLane = LANES / 2
         var prevTime = -10_000
         picked.forEachIndexed { index, o ->
-            val pitch = pitchRank.getValue(o)
+            val pitch = if (randomLanes) random.nextFloat() else pitchRank.getValue(o)
             var lane = (pitch * LANES + (random.nextFloat() - 0.5f) * 1.6f).toInt().coerceIn(0, LANES - 1)
             if (abs(lane - prevLane) > p.maxJump) lane = prevLane + p.maxJump * if (lane > prevLane) 1 else -1
             // Evita repetir el mismo carril muy rápido (los "jacks" son incómodos).

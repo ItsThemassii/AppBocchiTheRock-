@@ -40,14 +40,15 @@ sealed interface Screen {
     data object Songs : Screen { override val depth = 2 }
     data object Settings : Screen { override val depth = 2 }
     data class CharacterDetail(val id: String) : Screen { override val depth = 3 }
-    data class Game(val songPath: String, val difficulty: Difficulty) : Screen { override val depth = 3 }
+    data class Game(val songPath: String, val difficulty: Difficulty, val daily: Boolean = false) : Screen { override val depth = 3 }
     data class Player(val songPath: String) : Screen { override val depth = 3 }
     data object Scores : Screen { override val depth = 3 }
+    data object Achievements : Screen { override val depth = 2 }
 }
 
 private fun Screen.toKey(): String = when (this) {
     is Screen.CharacterDetail -> "CharacterDetail:$id"
-    is Screen.Game -> "Game:${difficulty.name}:$songPath"
+    is Screen.Game -> (if (daily) "Daily:" else "Game:") + "${difficulty.name}:$songPath"
     is Screen.Player -> "Player:$songPath"
     Screen.Title -> "Title"
     Screen.Menu -> "Menu"
@@ -56,15 +57,17 @@ private fun Screen.toKey(): String = when (this) {
     Screen.Songs -> "Songs"
     Screen.Settings -> "Settings"
     Screen.Scores -> "Scores"
+    Screen.Achievements -> "Achievements"
 }
 
 private fun screenFromKey(key: String): Screen = when {
     key.startsWith("CharacterDetail:") -> Screen.CharacterDetail(key.removePrefix("CharacterDetail:"))
     key.startsWith("Player:") -> Screen.Player(key.removePrefix("Player:"))
     key == "Scores" -> Screen.Scores
-    key.startsWith("Game:") -> key.removePrefix("Game:").let { rest ->
+    key == "Achievements" -> Screen.Achievements
+    key.startsWith("Game:") || key.startsWith("Daily:") -> key.substringAfter(':').let { rest ->
         val d = rest.substringBefore(':')
-        Screen.Game(rest.substringAfter(':'), runCatching { Difficulty.valueOf(d) }.getOrDefault(Difficulty.Normal))
+        Screen.Game(rest.substringAfter(':'), runCatching { Difficulty.valueOf(d) }.getOrDefault(Difficulty.Normal), daily = key.startsWith("Daily:"))
     }
     key == "Menu" -> Screen.Menu
     key == "Play" -> Screen.Play
@@ -123,8 +126,9 @@ fun BocchiApp() {
                 onBack = ::pop,
                 onPlay = { song, d -> push(Screen.Game(song.path, d)) },
                 onScores = { push(Screen.Scores) },
+                onDaily = { pick -> push(Screen.Game(pick.song.path, pick.difficulty, daily = true)) },
             )
-            is Screen.Game -> GameScreen(songPath = screen.songPath, difficulty = screen.difficulty, onExit = ::pop)
+            is Screen.Game -> GameScreen(songPath = screen.songPath, difficulty = screen.difficulty, onExit = ::pop, daily = screen.daily)
             Screen.Characters -> CharactersScreen(
                 onBack = ::pop,
                 onOpen = { id -> push(Screen.CharacterDetail(id)) },
@@ -133,6 +137,7 @@ fun BocchiApp() {
             Screen.Songs -> SongListScreen(onBack = ::pop, onOpen = { song -> push(Screen.Player(song.path)) })
             is Screen.Player -> PlayerScreen(startPath = screen.songPath, onBack = ::pop)
             Screen.Scores -> com.bocchifan.app.ui.songs.ScoresScreen(onBack = ::pop)
+            Screen.Achievements -> com.bocchifan.app.ui.achievements.AchievementsScreen(onBack = ::pop)
             Screen.Settings -> SettingsScreen(onBack = ::pop)
         }
     }

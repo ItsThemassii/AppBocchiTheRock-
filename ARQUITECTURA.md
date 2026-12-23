@@ -284,6 +284,26 @@ pausa y continúa, y los demás botones del mando se ignoran para que no hagan n
 `SongFavorites` guarda el conjunto de canciones marcadas con ⭐ y la lista de **Jugar** puede filtrarse
 para ver solo esas.
 
+### 5.11 Lo nuevo de la 1.3.0
+
+- **Fever** (`GameEngine`): PERFECT suma 1/45 de la barra y GREAT la mitad; fallar la baja, salvo si ya está llena.
+  Activado, cada nota suma su valor otra vez en `bonusSum`. La precisión y el rango no cambian, solo los puntos.
+  Se activa tocando el botón, con Enter (teclado) o Select (mando).
+- **Modificadores** (`data/GameOptions.kt` → `GameMods`): Espejo (`Chart.mirrored()`), Al azar (`randomLanes` en
+  `ChartBuilder`), Sin perder y Muerte súbita (parámetros de `GameEngine`). «Sin perder» no guarda récord.
+- **Práctica** (`Practice`): `SongClock` avanza a la velocidad elegida y `GameSession.restartLoop()` repite la sección
+  con un motor nuevo. No guarda récords ni logros.
+- **Reto del día** (`DailyChallenge`): la fecha es la semilla del azar, así que ese día siempre sale lo mismo.
+- **Sincronía**: el motor guarda cuántos ms se desvía cada toque y usa la **mediana** (un toque raro no la cambia).
+- **Logros** (`data/Achievements.kt`): `earned()` decide y `onGameFinished()` guarda y devuelve los nuevos.
+- **Personaje en vivo** (`game/GameExtras.kt`): `ReactionImages` busca las animaciones de la integrante elegida en
+  `contenido/imagenes/reacciones/<integrante>` y al cambiar de emoción elige una al azar. Si no hay, se usa el dibujo
+  por código de `game/BocchiDrawing.kt`. Ahí una expresión es una lista de
+  números (`Pose`): `mix()` pasa de una a otra poco a poco. Cada capa (pelo de atrás, cara, ojos, flequillo) se mueve
+  distinto al girar la cabeza y las puntas del pelo llegan más tarde que la raíz: eso da volumen y naturalidad.
+- **Tu integrante** (`ui/theme` → `FavoriteMember`): `BocchiPink` y `BocchiPinkDeep` leen el color de la elegida;
+  `BocchiRose` es siempre el rosa de Bocchi.
+
 ---
 
 ## 6. El reproductor y las letras (`ui/player/`, `data/SongMedia.kt`)
@@ -333,6 +353,10 @@ Después llegaron las actualizaciones: **1.1.0** (modo teclado, favoritas, punta
 La **1.2.3** arregló el buscador de actualizaciones: usaba la API de GitHub, que solo admite 60 consultas
 por hora por conexión y a menudo respondía con un error; ahora usa la web normal, sin ese límite.
 En la **1.2.4**, al perder, el círculo de resultados muestra un GIF de Bocchi al azar (`contenido/imagenes/derrota`).
+
+En la **1.3.0** llegaron el Fever, Bocchi en vivo, los logros, los modificadores, la práctica, el reto del día,
+la corrección de sincronía, los estilos de notas, la integrante favorita y los cumpleaños (ver 5.11).
+Al perder, el círculo y la frase son de la integrante elegida (`DefeatGifs`); con la banda sale Bocchi, como antes.
 
 ### Problemas que encontramos (y cómo se resolvieron)
 

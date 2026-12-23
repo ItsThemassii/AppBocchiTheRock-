@@ -20,6 +20,7 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         MusicPlayer.init(this)
         GameSettings.init(this)
+        com.bocchifan.app.data.GameOptions.init(this)
         com.bocchifan.app.data.SongFavorites.init(this)
         com.bocchifan.app.data.AppUpdater.init(this)
         // Al abrir la app (no al girar ni cambiar de idioma) mira si hay una versión nueva en GitHub.

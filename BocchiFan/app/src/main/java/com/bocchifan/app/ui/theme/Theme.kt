@@ -13,8 +13,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 
 // Colores de cada integrante de Kessoku Band.
-val BocchiPink = Color(0xFFF4A7C3)
-val BocchiPinkDeep = Color(0xFFE5578C)
+val BocchiRose = Color(0xFFF4A7C3)
+val BocchiRoseDeep = Color(0xFFE5578C)
 val NijikaYellow = Color(0xFFFFD34E)
 val RyoBlue = Color(0xFF4A78D6)
 val KitaRed = Color(0xFFE5483F)
@@ -22,6 +22,19 @@ val KitaRed = Color(0xFFE5483F)
 // Tinta: bordes y texto sobre tarjetas (igual en los dos temas).
 val Ink = Color(0xFF1C1A2E)
 val InkSoft = Color(0xFF4A4566)
+
+/** Color principal de la app: el de la integrante elegida (rosa si no se elige). */
+val BocchiPink: Color get() = Palette.member.main
+val BocchiPinkDeep: Color get() = Palette.member.deep
+
+/** Integrante elegida en Ajustes: da color a la app y sale en los combos. Band = las cuatro. */
+enum class FavoriteMember(val id: String?, val main: Color, val deep: Color, val paper: Color) {
+    Band(null, BocchiRose, BocchiRoseDeep, Color(0xFFFFD9E6)),
+    Bocchi("bocchi", BocchiRose, BocchiRoseDeep, Color(0xFFFFD9E6)),
+    Nijika("nijika", NijikaYellow, Color(0xFFC98600), Color(0xFFFFF0BF)),
+    Ryo("ryo", Color(0xFF9DBBF2), Color(0xFF3563C4), Color(0xFFD9E6FF)),
+    Kita("kita", Color(0xFFF59A8E), Color(0xFFD23B33), Color(0xFFFFDAD4)),
+}
 
 /** Tema elegido en Ajustes. */
 enum class ThemeMode { Light, Dark, System }
@@ -33,8 +46,10 @@ enum class ThemeMode { Light, Dark, System }
 object Palette {
     private lateinit var prefs: SharedPreferences
     private val _mode = mutableStateOf(ThemeMode.Light)
+    private val _member = mutableStateOf(FavoriteMember.Band)
     internal val systemDark = mutableStateOf(false)
 
+    val member: FavoriteMember get() = _member.value
     val mode: ThemeMode get() = _mode.value
     val dark: Boolean get() = _mode.value == ThemeMode.Dark || (_mode.value == ThemeMode.System && systemDark.value)
 
@@ -42,6 +57,12 @@ object Palette {
         if (::prefs.isInitialized) return
         prefs = context.applicationContext.getSharedPreferences("ui", Context.MODE_PRIVATE)
         _mode.value = runCatching { ThemeMode.valueOf(prefs.getString("theme", "Light")!!) }.getOrDefault(ThemeMode.Light)
+        _member.value = runCatching { FavoriteMember.valueOf(prefs.getString("member", "Band")!!) }.getOrDefault(FavoriteMember.Band)
+    }
+
+    fun setMember(m: FavoriteMember) {
+        _member.value = m
+        if (::prefs.isInitialized) prefs.edit().putString("member", m.name).apply()
     }
 
     fun setMode(m: ThemeMode) {
@@ -74,7 +95,7 @@ val BoxBrownDark = Color(0xFFB57F45)
 val MangoOrange = Color(0xFFEF7B2B)
 
 /** Los cuatro colores de la banda, en orden: Bocchi, Nijika, Ryo, Kita. */
-val BandColors = listOf(BocchiPink, NijikaYellow, RyoBlue, KitaRed)
+val BandColors = listOf(BocchiRose, NijikaYellow, RyoBlue, KitaRed)
 
 private fun bocchiColors() = lightColorScheme(
     primary = BocchiPinkDeep,

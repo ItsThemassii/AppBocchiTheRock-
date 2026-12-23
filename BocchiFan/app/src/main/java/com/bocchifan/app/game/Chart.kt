@@ -14,7 +14,13 @@ data class Note(val timeMs: Int, val lane: Int, val endMs: Int? = null) {
 
 data class Chart(val notes: List<Note>, val durationMs: Int) {
     /** Juicios totales: una por nota y otra extra por el final de cada nota larga. */
-    val judgmentCount: Int get() = notes.size + notes.count { it.isHold }
+    val judgmentCount: Int = notes.size + notes.count { it.isHold }
+
+    /** Izquierda y derecha cambiadas. */
+    fun mirrored(): Chart = copy(notes = notes.map { it.copy(lane = LANES - 1 - it.lane) })
+
+    /** Solo las notas que empiezan dentro de [range]. */
+    fun section(range: IntRange): Chart = copy(notes = notes.filter { it.timeMs in range })
 }
 
 enum class Difficulty(@StringRes val label: Int, val color: Color) {

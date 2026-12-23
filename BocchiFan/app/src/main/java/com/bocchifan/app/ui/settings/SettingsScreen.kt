@@ -49,7 +49,20 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.os.LocaleListCompat
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
+import com.bocchifan.app.ui.components.bocchiClickable
+import com.bocchifan.app.game.LaneColors
+import com.bocchifan.app.game.drawNoteShape
 import com.bocchifan.app.R
+import com.bocchifan.app.data.GameOptions
+import com.bocchifan.app.data.NoteStyle
+import com.bocchifan.app.ui.components.OptionChip
+import com.bocchifan.app.ui.theme.FavoriteMember
 import com.bocchifan.app.audio.MusicPlayer
 import com.bocchifan.app.ui.components.ScreenTopBar
 import com.bocchifan.app.ui.components.StickerCard
@@ -103,7 +116,7 @@ fun SettingsScreen(onBack: () -> Unit) {
                             ThemeMode.Dark -> stringResource(R.string.theme_dark)
                             ThemeMode.System -> stringResource(R.string.lang_system)
                         }
-                        LanguageChip(
+                        OptionChip(
                             label = label,
                             selected = Palette.mode == mode,
                             modifier = Modifier.weight(1f),
@@ -111,6 +124,14 @@ fun SettingsScreen(onBack: () -> Unit) {
                         )
                     }
                 }
+            }
+
+            Section(Icons.Rounded.Favorite, stringResource(R.string.settings_member)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    FavoriteMember.entries.forEach { m -> MemberChip(m, Modifier.weight(1f)) }
+                }
+                Spacer(Modifier.height(10.dp))
+                Text(stringResource(R.string.settings_member_hint), style = MaterialTheme.typography.bodySmall, color = InkSoft)
             }
 
             Section(Icons.Rounded.Language, stringResource(R.string.settings_language)) {
@@ -125,7 +146,7 @@ fun SettingsScreen(onBack: () -> Unit) {
                             AppLanguage.English -> stringResource(R.string.lang_en)
                             AppLanguage.Japanese -> stringResource(R.string.lang_ja)
                         }
-                        LanguageChip(
+                        OptionChip(
                             label = label,
                             selected = language == current,
                             modifier = Modifier.weight(1f),
@@ -191,28 +212,6 @@ private fun Section(icon: ImageVector, title: String, content: @Composable () ->
 }
 
 @Composable
-private fun LanguageChip(label: String, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    StickerCard(
-        color = if (selected) BocchiPink else Color.White,
-        shadow = if (selected) 1.dp else 4.dp,
-        showTape = false,
-        onClick = onClick,
-        modifier = modifier,
-    ) {
-        Text(
-            label,
-            style = MaterialTheme.typography.labelLarge,
-            color = Ink,
-            textAlign = TextAlign.Center,
-            maxLines = 1,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 12.dp, horizontal = 4.dp),
-        )
-    }
-}
-
-@Composable
 private fun MusicSettings() {
     val uiSounds by UiSounds.enabled
     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -261,8 +260,88 @@ private fun MusicSettings() {
     )
 }
 
+/** Retrato de una integrante para elegirla como favorita (o las cuatro). */
+@Composable
+private fun MemberChip(member: FavoriteMember, modifier: Modifier) {
+    val selected = Palette.member == member
+    val portrait by com.bocchifan.app.ui.components.rememberAssetImage("personajes/${member.id ?: "-"}")
+    Column(
+        modifier.bocchiClickable { Palette.setMember(member) },
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(
+            Modifier
+                .size(54.dp)
+                .background(member.main, CircleShape)
+                .clip(CircleShape)
+                .border(if (selected) 5.dp else 2.dp, if (selected) member.deep else Ink, CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            val image = portrait
+            if (image != null) {
+                androidx.compose.foundation.Image(
+                    image,
+                    contentDescription = null,
+                    contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                    alignment = Alignment.TopCenter,
+                    modifier = Modifier.matchParentSize().padding(if (selected) 5.dp else 2.dp).clip(CircleShape),
+                )
+            } else {
+                Text(if (member.id == null) "♪" else member.name.take(1), color = Ink, fontWeight = FontWeight.Black)
+            }
+        }
+        Text(
+            if (member.id == null) stringResource(R.string.member_band) else member.name,
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = if (selected) FontWeight.Black else FontWeight.Medium,
+            color = Ink,
+            maxLines = 1,
+            modifier = Modifier.padding(top = 4.dp),
+        )
+    }
+}
+
+/** Chips con la forma de las notas dibujada tal como sale en el juego. */
+@Composable
+private fun NoteStylePicker() {
+    Text(stringResource(R.string.notes_title), style = MaterialTheme.typography.labelLarge, color = InkSoft)
+    Spacer(Modifier.height(8.dp))
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+        NoteStyle.entries.forEachIndexed { i, style ->
+            val selected = GameOptions.noteStyle.value == style
+            StickerCard(
+                color = if (selected) BocchiPink else Color.White,
+                shadow = if (selected) 1.dp else 4.dp,
+                showTape = false,
+                onClick = { GameOptions.setNoteStyle(style) },
+                modifier = Modifier.weight(1f),
+            ) {
+                Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    androidx.compose.foundation.Canvas(Modifier.size(40.dp)) {
+                        drawNoteShape(style, center, size.width * 0.72f, LaneColors[listOf(4, 0, 1, 3)[i]])
+                    }
+                    Text(stringResource(style.label), color = Ink, fontWeight = FontWeight.Bold, fontSize = 11.sp, maxLines = 1)
+                }
+            }
+        }
+    }
+    Spacer(Modifier.height(14.dp))
+}
+
+@Composable
+private fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(label, style = MaterialTheme.typography.bodyLarge, color = Ink, modifier = Modifier.weight(1f).padding(end = 8.dp))
+        BocchiSwitch(checked = checked, onCheckedChange = onChange)
+    }
+}
+
 @Composable
 private fun GameSettingsSection() {
+    NoteStylePicker()
+    SwitchRow(stringResource(R.string.settings_live_bocchi), GameOptions.liveBocchi.value, GameOptions::setLiveBocchi)
+    Spacer(Modifier.height(14.dp))
+
     val offset by GameSettings.offsetMs
     val tap by GameSettings.tapSound
     val songVolume by GameSettings.songVolume
@@ -284,6 +363,9 @@ private fun GameSettingsSection() {
         colors = sliderColors,
     )
     Text(stringResource(R.string.settings_offset_hint), style = MaterialTheme.typography.bodySmall, color = InkSoft)
+    Spacer(Modifier.height(8.dp))
+    SwitchRow(stringResource(R.string.settings_auto_sync), GameOptions.autoSync.value, GameOptions::setAutoSync)
+    Text(stringResource(R.string.settings_auto_sync_hint), style = MaterialTheme.typography.bodySmall, color = InkSoft)
     Spacer(Modifier.height(12.dp))
 
     Row(verticalAlignment = Alignment.CenterVertically) {
